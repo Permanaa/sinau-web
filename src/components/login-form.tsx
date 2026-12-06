@@ -1,0 +1,66 @@
+import type * as React from 'react'
+import { BrandMark } from '@/components/brand-mark'
+import { GoogleIcon } from '@/components/google-icon'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
+import { cn } from '@/lib/utils'
+
+export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <Card
+      className={cn(
+        'w-full max-w-md shadow-xl [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]',
+        className,
+      )}
+      {...props}
+    >
+      <CardHeader className="items-center justify-items-center gap-1.5 text-center">
+        <BrandMark />
+        <CardTitle className="mt-4 text-2xl font-semibold tracking-tight">
+          Welcome back
+        </CardTitle>
+        <CardDescription>Sign in to continue to Sinau</CardDescription>
+      </CardHeader>
+
+      <CardContent className="flex flex-col gap-6">
+        <Button variant="outline" className="h-11 w-full gap-3 text-sm">
+          <GoogleIcon />
+          Continue with Google
+        </Button>
+
+        <div className="flex items-center gap-3">
+          <Separator className="flex-1" />
+          <span className="text-xs tracking-wider text-muted-foreground uppercase">
+            Secure sign-in
+          </span>
+          <Separator className="flex-1" />
+        </div>
+
+        <p className="text-center text-xs leading-relaxed text-muted-foreground">
+          We only support Google accounts. By continuing you agree to our{' '}
+          <a
+            href="#"
+            className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            Terms
+          </a>{' '}
+          and{' '}
+          <a
+            href="#"
+            className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            Privacy Policy
+          </a>
+          .
+        </p>
+      </CardContent>
+    </Card>
+  )
+}
