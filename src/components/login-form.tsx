@@ -16,7 +16,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
   return (
     <Card
       className={cn(
-        'w-full max-w-md shadow-xl [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]',
+        'w-full max-w-md [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]',
         className,
       )}
       {...props}
@@ -30,31 +30,34 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
       </CardHeader>
 
       <CardContent className="flex flex-col gap-6">
-        <Button variant="outline" className="h-11 w-full gap-3 text-sm">
+        <Button
+          variant="outline"
+          className="h-12 w-full gap-3 rounded-2xl text-[0.95rem] font-medium hover:-translate-y-0.5"
+        >
           <GoogleIcon />
           Continue with Google
         </Button>
 
         <div className="flex items-center gap-3">
-          <Separator className="flex-1" />
+          <Separator className="flex-1 bg-white/70 dark:bg-white/15" />
           <span className="text-xs tracking-wider text-muted-foreground uppercase">
             Secure sign-in
           </span>
-          <Separator className="flex-1" />
+          <Separator className="flex-1 bg-white/70 dark:bg-white/15" />
         </div>
 
         <p className="text-center text-xs leading-relaxed text-muted-foreground">
           We only support Google accounts. By continuing you agree to our{' '}
           <a
             href="#"
-            className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+            className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
           >
             Terms
           </a>{' '}
           and{' '}
           <a
             href="#"
-            className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+            className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
           >
             Privacy Policy
           </a>

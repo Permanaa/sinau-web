@@ -15,6 +15,28 @@
 :root {
   --radius: 0.625rem;
 
+  /* Liquid glass theme surfaces */
+  --canvas: oklch(0.955 0.025 305);
+  --glass-fill: oklch(1 0 0 / 55%);
+  --glass-border: oklch(1 0 0 / 70%);
+  --glass-highlight: oklch(1 0 0 / 95%);
+  --glass-edge: oklch(1 0 0 / 40%);
+  --glass-blur: 24px;
+  --glass-saturate: 1.5;
+  --glass-sheen: linear-gradient(
+    to bottom,
+    oklch(1 0 0 / 55%),
+    oklch(1 0 0 / 10%) 45%,
+    transparent
+  );
+  --glass-shadow:
+    0 30px 60px -24px oklch(0.4 0.18 300 / 40%), 0 12px 28px -18px oklch(0.2 0.02 260 / 35%);
+  --glass-control-fill: oklch(1 0 0 / 60%);
+  --glass-control-hover: oklch(1 0 0 / 88%);
+  --glass-control-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 95%), 0 10px 24px -12px oklch(0.4 0.18 300 / 40%);
+  --glass-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23grain)'/%3E%3C/svg%3E");
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -48,9 +70,50 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+@theme {
+  --animate-drift-a: drift-a 26s ease-in-out infinite;
+  --animate-drift-b: drift-b 32s ease-in-out infinite;
+  --animate-drift-c: drift-c 38s ease-in-out infinite;
+
+  @keyframes drift-a {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(9%, 7%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes drift-b {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1.05);
+    }
+    50% {
+      transform: translate3d(-8%, -6%, 0) scale(0.94);
+    }
+  }
+
+  @keyframes drift-c {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(0.98);
+    }
+    33% {
+      transform: translate3d(-6%, 5%, 0) scale(1.1);
+    }
+    66% {
+      transform: translate3d(7%, -4%, 0) scale(1.02);
+    }
+  }
+}
+
 @theme inline {
   --font-sans: 'Geist Variable', sans-serif;
   --font-heading: var(--font-sans);
+  --color-canvas: var(--canvas);
+  --color-glass-border: var(--glass-border);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -92,6 +155,24 @@
 }
 
 .dark {
+  --canvas: oklch(0.16 0.022 300);
+  --glass-fill: oklch(1 0 0 / 7%);
+  --glass-border: oklch(1 0 0 / 16%);
+  --glass-highlight: oklch(1 0 0 / 24%);
+  --glass-edge: oklch(1 0 0 / 6%);
+  --glass-sheen: linear-gradient(
+    to bottom,
+    oklch(1 0 0 / 10%),
+    oklch(1 0 0 / 3%) 45%,
+    transparent
+  );
+  --glass-shadow:
+    0 40px 80px -30px oklch(0 0 0 / 85%), 0 12px 28px -18px oklch(0 0 0 / 60%);
+  --glass-control-fill: oklch(1 0 0 / 10%);
+  --glass-control-hover: oklch(1 0 0 / 20%);
+  --glass-control-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 25%), 0 16px 32px -18px oklch(0 0 0 / 90%);
+
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -128,6 +209,24 @@
 /* Follow the OS theme by default; adding `.light` opts out. */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
+    --canvas: oklch(0.16 0.022 300);
+    --glass-fill: oklch(1 0 0 / 7%);
+    --glass-border: oklch(1 0 0 / 16%);
+    --glass-highlight: oklch(1 0 0 / 24%);
+    --glass-edge: oklch(1 0 0 / 6%);
+    --glass-sheen: linear-gradient(
+      to bottom,
+      oklch(1 0 0 / 10%),
+      oklch(1 0 0 / 3%) 45%,
+      transparent
+    );
+    --glass-shadow:
+      0 40px 80px -30px oklch(0 0 0 / 85%), 0 12px 28px -18px oklch(0 0 0 / 60%);
+    --glass-control-fill: oklch(1 0 0 / 10%);
+    --glass-control-hover: oklch(1 0 0 / 20%);
+    --glass-control-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 25%), 0 16px 32px -18px oklch(0 0 0 / 90%);
+
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);
@@ -162,12 +261,75 @@
   }
 }
 
+/*
+ * Liquid glass theme primitives.
+ *
+ * `.glass` is the surface material (cards, dialogs, popovers, sheets).
+ * `.glass-control` is the interactive material (buttons, inputs, tabs).
+ * Both are plain utilities so they compose with Tailwind classes and dark mode.
+ */
+@utility glass {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight), inset 0 -1px 0 0 var(--glass-edge),
+    var(--glass-shadow);
+
+  /* Lit top edge + soft sheen across the pane */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: var(--glass-sheen);
+    pointer-events: none;
+  }
+
+  /* Fine grain so the surface reads as material, not flat fill */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: var(--glass-noise);
+    background-size: 140px 140px;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+}
+
+@utility glass-control {
+  background-color: var(--glass-control-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(16px) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-control-shadow);
+
+  &:hover {
+    background-color: var(--glass-control-hover);
+  }
+}
+
+@utility liquid-grain {
+  background-image: var(--glass-noise);
+  background-size: 140px 140px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    background-color: oklch(0.55 0.18 300 / 30%);
   }
   html {
     @apply font-sans;
@@ -183,4 +345,5 @@
 body {
   margin: 0;
   min-height: 100svh;
+  -webkit-font-smoothing: antialiased;
 }
