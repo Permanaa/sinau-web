@@ -12,7 +12,11 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
-export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
+export function LoginForm({
+  className,
+  onSignIn,
+  ...props
+}: React.ComponentProps<'div'> & { onSignIn?: () => void }) {
   return (
     <Card
       className={cn(
@@ -32,6 +36,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
       <CardContent className="flex flex-col gap-6">
         <Button
           variant="outline"
+          onClick={onSignIn}
           className="h-12 w-full gap-3 rounded-2xl text-[0.95rem] font-medium hover:-translate-y-0.5"
         >
           <GoogleIcon />

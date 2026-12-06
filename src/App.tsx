@@ -1,10 +1,19 @@
+import { Navigate, Route, Routes } from 'react-router'
 import { AppShell } from '@/components/app-shell'
-import { LoginForm } from '@/components/login-form'
+import { DashboardPage } from '@/pages/dashboard-page'
+import { LoginPage } from '@/pages/login-page'
+import SchedulePage from '@/pages/schedule-page'
 
 function App() {
   return (
-    <AppShell className="items-center justify-center overflow-hidden px-4 py-12">
-      <LoginForm />
+    <AppShell>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/dashboard" element={<DashboardPage />}>
+          <Route path="/dashboard" element={<SchedulePage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </AppShell>
   )
 }
