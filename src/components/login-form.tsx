@@ -16,7 +16,7 @@ export function LoginForm({
   className,
   onSignIn,
   ...props
-}: React.ComponentProps<'div'> & { onSignIn?: () => void }) {
+}: React.ComponentProps<'div'> & { onSignIn?: () => void; error?: string | null }) {
   return (
     <Card
       className={cn(
@@ -42,6 +42,12 @@ export function LoginForm({
           <GoogleIcon />
           Continue with Google
         </Button>
+
+        {/*{error ? (
+          <p role="alert" className="text-center text-xs font-medium text-destructive">
+            {error}
+          </p>
+        ) : null}*/}
 
         <div className="flex items-center gap-3">
           <Separator className="flex-1 bg-white/70 dark:bg-white/15" />

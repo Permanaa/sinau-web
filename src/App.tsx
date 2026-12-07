@@ -1,16 +1,33 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppShell } from '@/components/app-shell'
+import { RedirectIfAuthenticated, RequireAuth } from '@/components/require-auth'
 import { DashboardPage } from '@/pages/dashboard-page'
 import { LoginPage } from '@/pages/login-page'
+import { AuthCallbackPage } from '@/pages/auth-callback-page'
 import SchedulePage from '@/pages/schedule-page'
 
 function App() {
   return (
     <AppShell>
       <Routes>
-        <Route path="/" element={<LoginPage />} />
-        <Route path="/dashboard" element={<DashboardPage />}>
-          <Route path="/dashboard" element={<SchedulePage />} />
+        <Route
+          path="/"
+          element={
+            <RedirectIfAuthenticated>
+              <LoginPage />
+            </RedirectIfAuthenticated>
+          }
+        />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <RequireAuth>
+              <DashboardPage />
+            </RequireAuth>
+          }
+        >
+          <Route index element={<SchedulePage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

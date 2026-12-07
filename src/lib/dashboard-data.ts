@@ -3,13 +3,6 @@ import {
   CalendarDays,
 } from 'lucide-react'
 
-export const currentUser = {
-  name: 'Aulia Rahma',
-  email: 'aulia@sinau.app',
-  initials: 'AR',
-  firstName: 'Aulia',
-}
-
 export type NavItem = {
   id: string
   label: string
