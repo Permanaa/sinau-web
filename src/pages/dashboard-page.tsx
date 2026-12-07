@@ -28,8 +28,8 @@ function NavList() {
                 cn(
                   'flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-colors',
                   isActive
-                    ? 'glass-control border border-white/70 text-foreground dark:border-white/20'
-                    : 'text-muted-foreground hover:bg-white/50 hover:text-foreground dark:hover:bg-white/10',
+                    ? 'glass border border-white/70 text-foreground dark:border-white/20'
+                    : 'text-muted-foreground hover:bg-white/50 hover:text-foreground dark:hover:glass-blur',
                 )
               }
             >
@@ -64,7 +64,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-1 gap-8 p-4">
-      <aside className="sticky top-4 hidden h-[calc(100svh-2rem)] w-64 shrink-0 flex-col rounded-[28px] p-3 lg:flex">
+      <aside className="sticky top-4 hidden h-[calc(100svh-2rem)] w-64 shrink-0 flex-col rounded-[28px] p-2 lg:flex">
         <Link to="/dashboard" className="flex items-center gap-2.5 rounded-xl px-2 py-1.5">
           <BrandMark className="size-9 rounded-xl" />
           <div className="min-w-0">

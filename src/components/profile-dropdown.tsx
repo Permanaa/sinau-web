@@ -30,7 +30,7 @@ export default function ProfileDropdown({ align = "end" }: { align?: "center" | 
         <Button
           variant="outline"
           size="icon-lg"
-          className="rounded-full font-semibold"
+          className="glass rounded-full font-semibold"
           aria-label="Account menu"
         >
           {initials}

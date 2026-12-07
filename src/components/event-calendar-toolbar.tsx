@@ -32,12 +32,14 @@ export function EventCalendarToolbar({
             onClick={addButton.click as any}
             aria-label={addButton.hint}
             variant="outline"
+            className="glass"
           >{addButton.text}</Button>
         )}
         <Button
           onClick={() => controller.today()}
           aria-label={buttons.today.hint}
           variant="outline"
+          className="glass"
         >{buttons.today.text}</Button>
         <div className="flex items-center">
           <Button

@@ -62,8 +62,8 @@ export function EventCalendar({
         hasBorderX && 'border-x',
         hasBorderTop && 'border-t',
         hasBorderBottom && 'border-b',
-        (hasBorderTop && hasBorderX) && 'rounded-t-[24px]',
-        (hasBorderBottom && hasBorderX) && 'rounded-b-[24px]',
+        (hasBorderTop && hasBorderX) && 'rounded-t-3xl',
+        (hasBorderBottom && hasBorderX) && 'rounded-b-3xl',
         // (hasBorderX && hasBorderTop && hasBorderBottom) && 'shadow-xs',
         !isHeightAuto && 'overflow-hidden',
       )}
