@@ -8,7 +8,9 @@
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    @slot;
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
   }
 }
 
@@ -314,6 +316,12 @@
   &:hover {
     background-color: var(--glass-control-hover);
   }
+}
+
+@utility glass-blur {
+  background-color: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 @utility liquid-grain {

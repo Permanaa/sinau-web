@@ -1,8 +1,9 @@
 import { Button } from "./ui/button";
-import { LogOut } from 'lucide-react'
+import { LogOut, Moon, Monitor, Sun } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { useAuth } from '@/lib/auth-context'
+import { useTheme, type Theme } from '@/lib/theme'
 
 function getInitials(name: string, email: string) {
   const source = name.trim() || email.split('@')[0] || ''
@@ -17,6 +18,7 @@ function getInitials(name: string, email: string) {
 export default function ProfileDropdown({ align = "end" }: { align?: "center" | "start" | "end" }) {
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
+  const [theme, setTheme] = useTheme()
 
   const name = user?.name ?? 'Signed in'
   const email = user?.email ?? ''
@@ -51,6 +53,34 @@ export default function ProfileDropdown({ align = "end" }: { align?: "center" | 
           Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />*/}
+        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(value) => setTheme(value as Theme)}
+        >
+          <DropdownMenuRadioItem
+            value="light"
+            className="gap-2.5 rounded-xl py-1.5 pr-8 pl-2.5"
+          >
+            <Sun />
+            Light
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem
+            value="dark"
+            className="gap-2.5 rounded-xl py-1.5 pr-8 pl-2.5"
+          >
+            <Moon />
+            Dark
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem
+            value="system"
+            className="gap-2.5 rounded-xl py-1.5 pr-8 pl-2.5"
+          >
+            <Monitor />
+            System
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
           onSelect={() => {
