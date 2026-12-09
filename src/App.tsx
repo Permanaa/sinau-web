@@ -5,10 +5,12 @@ import { DashboardPage } from '@/pages/dashboard-page'
 import { LoginPage } from '@/pages/login-page'
 import { AuthCallbackPage } from '@/pages/auth-callback-page'
 import SchedulePage from '@/pages/schedule-page'
+import { Toaster } from '@/components/ui/sonner'
 
 function App() {
   return (
     <AppShell>
+      <Toaster />
       <Routes>
         <Route
           path="/"
