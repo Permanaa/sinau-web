@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type * as React from 'react'
-import { fetchCurrentUser, fetchSignOut, startGoogleSignIn, type AuthUser } from '@/lib/auth'
+import { fetchCurrentUser, fetchSignOut, startGoogleSignIn, type AuthUser } from '@/lib/api/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/lib/auth-context'
 
 function errorMessage(cause: unknown) {

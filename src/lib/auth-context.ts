@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { AuthUser } from '@/lib/auth'
+import type { AuthUser } from '@/lib/api/auth'
 
 export type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
 
