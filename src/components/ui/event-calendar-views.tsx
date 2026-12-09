@@ -89,7 +89,6 @@ export function EventCalendarViews({
       ----------------------------------------------------------------------------------------- */
 
       eventShortHeight={50}
-      // eventColor="glass-blur"
       eventContrastColor="var(--primary-foreground)"
       eventClass={(info) => cn(
         info.isSelected
@@ -98,7 +97,7 @@ export function EventCalendarViews({
               info.isDragging && 'shadow-lg',
             ]
           : 'focus-visible:outline-3',
-        'outline-ring/50 glass-blur',
+        'outline-ring/50',
       )}
 
       /* Background Event
@@ -134,7 +133,7 @@ blockEventClass={(info) => cn(
       ----------------------------------------------------------------------------------------- */
 
       rowEventClass={(info) => cn(
-        'mb-px not-print:py-px print:border-y items-center',
+        'mb-px not-print:py-px print:border-y items-center glass-control',
         info.isStart && 'border-s-6 rounded-s-sm',
         info.isEnd && 'not-print:pe-px print:border-e rounded-e-sm',
       )}
@@ -176,7 +175,7 @@ blockEventClass={(info) => cn(
       ----------------------------------------------------------------------------------------- */
 
       columnEventClass={(info) => cn(
-        'border-s-6 not-print:pe-px print:border-e',
+        'border-s-6 not-print:pe-px print:border-e glass-control',
         info.isStart && 'not-print:pt-px print:border-t rounded-t-sm',
         info.isEnd && 'mb-px not-print:pb-px print:border-b rounded-b-sm',
       )}
