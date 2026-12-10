@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { DatesSetInfo } from '@fullcalendar/react'
+import { CreateEventDrawer } from '@/components/create-event-drawer'
+import type { DatesSetInfo, EventClickInfo } from '@fullcalendar/react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { EventCalendar } from '@/components/event-calendar'
@@ -12,6 +13,8 @@ import {
 
 export default function SchedulePage() {
   const [range, setRange] = useState<CalendarEventsRange | null>(null)
+  const [isCreateOpen, setCreateOpen] = useState(false)
+  const [createFormKey, setCreateFormKey] = useState(0)
   const rangeRef = useRef<CalendarEventsRange | null>(null)
 
   function handleDatesSet(info: DatesSetInfo) {
@@ -20,6 +23,13 @@ export default function SchedulePage() {
 
     rangeRef.current = next
     setRange(next)
+  }
+
+  function handleEventClick(info: EventClickInfo) {
+    if (!info.event.url) return
+
+    info.jsEvent.preventDefault()
+    window.open(info.event.url, '_blank', 'noopener,noreferrer')
   }
 
   const { data, error, isError, isFetching, refetch, isFetched } = useQuery({
@@ -66,7 +76,23 @@ export default function SchedulePage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <EventCalendar events={data ?? []} datesSet={handleDatesSet} />
+      <EventCalendar
+        events={data ?? []}
+        datesSet={handleDatesSet}
+        eventClick={handleEventClick}
+        addButton={{
+          text: 'Add Event',
+          click() {
+            setCreateFormKey((key) => key + 1)
+            setCreateOpen(true)
+          }
+        }}
+      />
+      <CreateEventDrawer
+        open={isCreateOpen}
+        onOpenChange={setCreateOpen}
+        resetKey={createFormKey}
+      />
     </div>
   )
 }

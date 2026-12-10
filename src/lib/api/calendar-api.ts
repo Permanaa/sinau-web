@@ -13,6 +13,31 @@ export type CalendarEventsRange = {
   end?: string | null
 }
 
+export const DEFAULT_CALENDAR_ID = 'primary'
+
+export type InsertEventItem = {
+  summary: string
+  description?: string
+  location?: string
+  start: string
+  end: string
+  time_zone?: string
+  attendees?: string[]
+}
+
+export type CreateCalendarEventsRequest = {
+  calendar_id: string
+  events: InsertEventItem[]
+}
+
+export type CalendarEventsWriteResult = {
+  ok: boolean
+  status: number
+  statusText: string
+  body: unknown
+  rawBody: string
+}
+
 export function buildCalendarEventsUrl(range: CalendarEventsRange = {}) {
   const url = new URL(calendarApi.events)
   if (range.start) url.searchParams.set('start', range.start)
@@ -176,6 +201,43 @@ export function toEventInputs(events: GoogleCalendarEvent[]): EventInput[] {
   })
 
   return inputs
+}
+
+export async function createCalendarEvents(
+  payload: CreateCalendarEventsRequest,
+  signal?: AbortSignal,
+): Promise<CalendarEventsWriteResult> {
+  const response = await fetch(calendarApi.events, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal,
+  })
+
+  const rawBody = await response.text()
+
+  let body: unknown
+  if (!rawBody) {
+    body = null
+  } else {
+    try {
+      body = JSON.parse(rawBody)
+    } catch {
+      body = rawBody
+    }
+  }
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    statusText: response.statusText,
+    body,
+    rawBody,
+  }
 }
 
 export async function fetchCalendarEvents(
