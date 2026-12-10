@@ -37,6 +37,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "glass text-sm",
+          error:
+            "border-(--error-border)! bg-(--error-bg)! text-(--error-text)! [&_[data-description]]:text-(--error-text)! [&_[data-description]]:opacity-80",
           title: "font-medium leading-snug",
           actionButton:
             "glass-control rounded-lg px-2.5 py-1 text-xs font-medium text-foreground",
