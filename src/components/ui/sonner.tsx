@@ -12,7 +12,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="system"
-      className="toaster group"
+      className="toaster group z-100"
       closeButton
       icons={{
         success: <CircleCheckIcon className="size-4" />,
