@@ -171,7 +171,7 @@ export function CreateEventDrawer({
   return (
     <Drawer direction="right" open={open} onOpenChange={onOpenChange}>
       <DrawerContent
-        className="glass w-full! p-0 data-[vaul-drawer-direction=right]:sm:max-w-md!"
+        className="w-full! p-0 data-[vaul-drawer-direction=right]:sm:max-w-md!"
         style={{ backgroundColor: 'var(--glass-fill)' }}
       >
         <CreateEventForm key={resetKey} onClose={() => onOpenChange(false)} />
