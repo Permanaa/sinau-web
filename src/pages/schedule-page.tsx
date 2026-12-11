@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Sparkles } from 'lucide-react'
+import { AiEventDrawer } from '@/components/ai-event-drawer'
 import { CreateEventDrawer } from '@/components/create-event-drawer'
 import type { DatesSetInfo, EventClickInfo } from '@fullcalendar/react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -15,6 +17,8 @@ export default function SchedulePage() {
   const [range, setRange] = useState<CalendarEventsRange | null>(null)
   const [isCreateOpen, setCreateOpen] = useState(false)
   const [createFormKey, setCreateFormKey] = useState(0)
+  const [isAiOpen, setAiOpen] = useState(false)
+  const [aiFormKey, setAiFormKey] = useState(0)
   const rangeRef = useRef<CalendarEventsRange | null>(null)
 
   function handleDatesSet(info: DatesSetInfo) {
@@ -87,11 +91,28 @@ export default function SchedulePage() {
             setCreateOpen(true)
           }
         }}
+        toolbarActions={[
+          {
+            key: 'add-with-ai',
+            text: 'Add with AI',
+            hint: 'Generate events from text or an image',
+            icon: <Sparkles className="size-4 text-violet-600 dark:text-violet-300" />,
+            click() {
+              setAiFormKey((key) => key + 1)
+              setAiOpen(true)
+            },
+          },
+        ]}
       />
       <CreateEventDrawer
         open={isCreateOpen}
         onOpenChange={setCreateOpen}
         resetKey={createFormKey}
+      />
+      <AiEventDrawer
+        open={isAiOpen}
+        onOpenChange={setAiOpen}
+        resetKey={aiFormKey}
       />
     </div>
   )
