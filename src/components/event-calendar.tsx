@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { type CalendarOptions, useCalendarController } from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import interactionPlugin from '@fullcalendar/react/interaction'
@@ -33,13 +34,21 @@ export interface EventCalendarProps extends Omit<CalendarOptions, 'class' | 'cla
     isPrimary?: boolean
     text?: string
     hint?: string
-    click?: (ev: MouseEvent) => void
+    click?: () => void
   }
+  toolbarActions?: Array<{
+    key: string
+    text: string
+    icon?: ReactNode
+    hint?: string
+    click?: () => void
+  }>
 }
 
 export function EventCalendar({
   availableViews = defaultAvailableViews,
   addButton,
+  toolbarActions,
   direction,
   className,
   height,
@@ -75,6 +84,7 @@ export function EventCalendar({
         controller={controller}
         availableViews={availableViews}
         addButton={addButton}
+        toolbarActions={toolbarActions}
       />
       <div className='grow min-h-0'>
         <EventCalendarViews

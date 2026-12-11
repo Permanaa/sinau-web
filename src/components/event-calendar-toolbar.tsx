@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { CalendarController } from '@fullcalendar/react'
 import { EventCalendarNextIcon, EventCalendarPrevIcon } from '@/components/event-calendar-icons'
 import { Button } from '@/components/ui/button'
@@ -12,8 +13,15 @@ export interface EventCalendarToolbarProps {
     isPrimary?: boolean
     text?: string
     hint?: string
-    click?: (ev: MouseEvent) => void
+    click?: () => void
   }
+  toolbarActions?: Array<{
+    key: string
+    text: string
+    icon?: ReactNode
+    hint?: string
+    click?: () => void
+  }>
 }
 
 export function EventCalendarToolbar({
@@ -21,6 +29,7 @@ export function EventCalendarToolbar({
   controller,
   availableViews,
   addButton,
+  toolbarActions = [],
 }: EventCalendarToolbarProps) {
   const buttons = controller.getButtonState()
 
@@ -29,12 +38,24 @@ export function EventCalendarToolbar({
       <div className="flex items-center shrink-0 gap-3">
         {addButton && (
           <Button
-            onClick={addButton.click as any}
+            onClick={addButton.click}
             aria-label={addButton.hint}
             variant="outline"
             className="glass"
           >{addButton.text}</Button>
         )}
+        {toolbarActions.map((action) => (
+          <Button
+            key={action.key}
+            onClick={action.click}
+            aria-label={action.hint}
+            variant="outline"
+            className="glass gap-1.5"
+          >
+            {action.icon}
+            {action.text}
+          </Button>
+        ))}
         <Button
           onClick={() => controller.today()}
           aria-label={buttons.today.hint}
