@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { CreateEventDrawer } from '@/components/create-event-drawer'
+// import { CreateEventDrawer } from '@/components/create-event-drawer'
 import type { DatesSetInfo, EventClickInfo } from '@fullcalendar/react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -24,8 +24,8 @@ import {
 
 export default function SchedulePage() {
   const [range, setRange] = useState<CalendarEventsRange | null>(null)
-  const [isCreateOpen, setCreateOpen] = useState(false)
-  const [createFormKey, setCreateFormKey] = useState(0)
+  // const [isCreateOpen, setCreateOpen] = useState(false)
+  // const [createFormKey, setCreateFormKey] = useState(0)
   const [isAiOpen, setAiOpen] = useState(false)
   const [aiFormKey, setAiFormKey] = useState(0)
   const [selectedEvent, setSelectedEvent] = useState<EventClickInfo['event'] | null>(null)
@@ -100,13 +100,13 @@ export default function SchedulePage() {
         events={data ?? []}
         datesSet={handleDatesSet}
         eventClick={handleEventClick}
-        addButton={{
-          text: 'Add Event',
-          click() {
-            setCreateFormKey((key) => key + 1)
-            setCreateOpen(true)
-          }
-        }}
+        // addButton={{
+        //   text: 'Add Event',
+        //   click() {
+        //     setCreateFormKey((key) => key + 1)
+        //     setCreateOpen(true)
+        //   }
+        // }}
         toolbarActions={[
           {
             key: 'add-with-ai',
@@ -120,11 +120,11 @@ export default function SchedulePage() {
           },
         ]}
       />
-      <CreateEventDrawer
+      {/*<CreateEventDrawer
         open={isCreateOpen}
         onOpenChange={setCreateOpen}
         resetKey={createFormKey}
-      />
+      />*/}
       <AiEventDrawer
         open={isAiOpen}
         onOpenChange={setAiOpen}
