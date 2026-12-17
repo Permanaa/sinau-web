@@ -253,6 +253,49 @@ export async function createCalendarEvents(
   }
 }
 
+export function buildCalendarEventUrl(eventId: string, calendarId: string = DEFAULT_CALENDAR_ID) {
+  const url = new URL(`${calendarApi.events}/${encodeURIComponent(eventId)}`)
+  if (calendarId.trim()) url.searchParams.set('calendar_id', calendarId.trim())
+  return url.toString()
+}
+
+export async function deleteCalendarEvent(
+  eventId: string,
+  calendarId: string = DEFAULT_CALENDAR_ID,
+  signal?: AbortSignal,
+): Promise<CalendarEventsWriteResult> {
+  const id = eventId.trim()
+  if (!id) throw new Error('Event id is required.')
+
+  const response = await fetch(buildCalendarEventUrl(id, calendarId), {
+    method: 'DELETE',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+
+  const rawBody = await response.text()
+
+  let body: unknown
+  if (!rawBody) {
+    body = null
+  } else {
+    try {
+      body = JSON.parse(rawBody)
+    } catch {
+      body = rawBody
+    }
+  }
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    statusText: response.statusText,
+    body,
+    rawBody,
+  }
+}
+
 export async function fetchCalendarEvents(
   range: CalendarEventsRange = {},
   signal?: AbortSignal,

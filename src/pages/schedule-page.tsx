@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { format } from 'date-fns'
-import { AlignLeft, Clock, ExternalLink, MapPin, Sparkles } from 'lucide-react'
+import { AlignLeft, Clock, ExternalLink, MapPin, Sparkles, Trash2 } from 'lucide-react'
 import { AiEventDrawer } from '@/components/ai-event-drawer'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,15 +12,18 @@ import {
 } from '@/components/ui/dialog'
 // import { CreateEventDrawer } from '@/components/create-event-drawer'
 import type { DatesSetInfo, EventClickInfo } from '@fullcalendar/react'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { EventCalendar } from '@/components/event-calendar'
 import {
+  DEFAULT_CALENDAR_ID,
   type CalendarEventsRange,
+  deleteCalendarEvent,
   fetchCalendarEvents,
   parseCalendarEventsResponse,
   toEventInputs,
 } from '@/lib/api/calendar-api'
+import { errorMessageOf } from '@/lib/api/api-error'
 
 export default function SchedulePage() {
   const [range, setRange] = useState<CalendarEventsRange | null>(null)
@@ -29,7 +32,30 @@ export default function SchedulePage() {
   const [isAiOpen, setAiOpen] = useState(false)
   const [aiFormKey, setAiFormKey] = useState(0)
   const [selectedEvent, setSelectedEvent] = useState<EventClickInfo['event'] | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const queryClient = useQueryClient()
   const rangeRef = useRef<CalendarEventsRange | null>(null)
+
+  const deleteEvent = useMutation({
+    mutationFn: async (eventId: string) => {
+      const result = await deleteCalendarEvent(eventId, DEFAULT_CALENDAR_ID)
+      if (result.status === 204) return { alreadyGone: false }
+      if (result.status === 404) return { alreadyGone: true }
+      throw new Error(errorMessageOf(result))
+    },
+    onSuccess: ({ alreadyGone }) => {
+      toast.success(alreadyGone ? 'Event was already deleted' : 'Event deleted')
+      setConfirmDelete(false)
+      setSelectedEvent(null)
+      void queryClient.invalidateQueries({ queryKey: ['calendar-events'] })
+    },
+    onError: (mutationError) => {
+      toast.error('Unable to delete event', {
+        description: mutationError instanceof Error ? mutationError.message : undefined,
+        duration: 8000,
+      })
+    },
+  })
 
   function handleDatesSet(info: DatesSetInfo) {
     const next = { start: info.start.toISOString(), end: info.end.toISOString() }
@@ -41,6 +67,7 @@ export default function SchedulePage() {
 
   function handleEventClick(info: EventClickInfo) {
     info.jsEvent.preventDefault()
+    setConfirmDelete(false)
     setSelectedEvent(info.event)
   }
 
@@ -97,6 +124,9 @@ export default function SchedulePage() {
     ? String(selectedEvent.extendedProps.description ?? '').trim()
     : ''
   const selectedGoogleUrl = selectedEvent?.url
+  const selectedEventId = selectedEvent
+    ? String(selectedEvent.extendedProps.googleEventId ?? '').trim()
+    : ''
 
   return (
     <div className="flex flex-col gap-3">
@@ -137,7 +167,10 @@ export default function SchedulePage() {
       <Dialog
         open={selectedEvent !== null}
         onOpenChange={(open) => {
-          if (!open) setSelectedEvent(null)
+          if (!open) {
+            setSelectedEvent(null)
+            setConfirmDelete(false)
+          }
         }}
       >
         <DialogContent
@@ -176,16 +209,59 @@ export default function SchedulePage() {
                 )}
               </div>
 
-              {selectedGoogleUrl && (
-                <div className="flex justify-end">
-                  <Button variant="outline" size="sm" asChild>
-                    <a href={selectedGoogleUrl} target="_blank" rel="noopener noreferrer">
-                      Open in Google Calendar
-                      <ExternalLink className="size-3.5" />
-                    </a>
-                  </Button>
-                </div>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {confirmDelete ? (
+                  <div className="flex w-full flex-col gap-2">
+                    <p className="text-sm text-muted-foreground">
+                      Delete this event from your Google Calendar?
+                    </p>
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={deleteEvent.isPending}
+                        onClick={() => setConfirmDelete(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        disabled={deleteEvent.isPending || !selectedEventId}
+                        onClick={() => deleteEvent.mutate(selectedEventId)}
+                      >
+                        {deleteEvent.isPending ? 'Deleting…' : 'Delete event'}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {selectedEventId ? (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setConfirmDelete(true)}
+                      >
+                        <Trash2 className="size-3.5" />
+                        Delete
+                      </Button>
+                    ) : (
+                      <span />
+                    )}
+                    {selectedGoogleUrl && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={selectedGoogleUrl} target="_blank" rel="noopener noreferrer">
+                          Open in Google Calendar
+                          <ExternalLink className="size-3.5" />
+                        </a>
+                      </Button>
+                    )}
+                  </>
+                )}
+              </div>
             </>
           )}
         </DialogContent>
