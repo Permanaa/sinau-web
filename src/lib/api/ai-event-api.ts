@@ -1,4 +1,8 @@
-import type { InsertEventItem } from '@/lib/api/calendar-api'
+import type {
+  EventReminders,
+  InsertEventItem,
+  ReminderOverride,
+} from '@/lib/api/calendar-api'
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1'
@@ -49,6 +53,47 @@ function extractEventList(payload: unknown): unknown[] {
   return Array.isArray(list) ? list : []
 }
 
+function toReminderOverride(value: unknown): ReminderOverride | null {
+  const raw = asRecord(value)
+  const method = raw.method
+
+  if (method !== 'popup' && method !== 'email') return null
+  if (typeof raw.minutes !== 'number' || !Number.isFinite(raw.minutes) || raw.minutes < 0) {
+    return null
+  }
+
+  return { method, minutes: raw.minutes }
+}
+
+function parseReminders(value: unknown): EventReminders | undefined {
+  if (value === null || typeof value !== 'object') return undefined
+
+  const raw = asRecord(value)
+  const useDefault = raw.use_default === true
+
+  if (useDefault) return { use_default: true, overrides: [] }
+
+  const seen = new Set<string>()
+  const overrides: ReminderOverride[] = []
+
+  if (Array.isArray(raw.overrides)) {
+    for (const entry of raw.overrides) {
+      const override = toReminderOverride(entry)
+      if (!override) continue
+
+      const key = `${override.method}:${override.minutes}`
+      if (seen.has(key)) continue
+
+      seen.add(key)
+      overrides.push(override)
+      if (overrides.length >= 5) break
+    }
+  }
+
+  if (overrides.length === 0) return undefined
+  return { use_default: false, overrides }
+}
+
 function toInsertEventItem(value: unknown): InsertEventItem | null {
   const raw = asRecord(asRecord(value).event ?? value)
   const summary = asString(raw.summary)
@@ -81,6 +126,9 @@ function toInsertEventItem(value: unknown): InsertEventItem | null {
   if (timeZone) item.time_zone = timeZone
 
   if (attendees.length > 0) item.attendees = attendees
+
+  const reminders = parseReminders(raw.reminders)
+  if (reminders) item.reminders = reminders
 
   return item
 }

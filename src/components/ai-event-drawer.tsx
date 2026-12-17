@@ -2,6 +2,7 @@ import { type DragEvent, type FormEvent, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
+  Bell,
   CalendarDays,
   FileJson,
   ImagePlus,
@@ -28,7 +29,14 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import {
+  DEFAULT_REMINDERS,
+  ReminderField,
+  describeReminders,
+  toReminderPayload,
+} from '@/components/reminder-field'
+import {
   DEFAULT_CALENDAR_ID,
+  type EventReminders,
   type InsertEventItem,
   createCalendarEvents,
 } from '@/lib/api/calendar-api'
@@ -108,7 +116,7 @@ function formatEventRange(event: InsertEventItem) {
 }
 
 function stripDraft(draft: DraftEvent): InsertEventItem {
-  return {
+  const item: InsertEventItem = {
     summary: draft.summary,
     description: draft.description,
     location: draft.location,
@@ -117,6 +125,11 @@ function stripDraft(draft: DraftEvent): InsertEventItem {
     time_zone: draft.time_zone,
     attendees: draft.attendees,
   }
+
+  const reminders = toReminderPayload(draft.reminders)
+  if (reminders) item.reminders = reminders
+
+  return item
 }
 
 function readImage(file: File): Promise<SelectedImage> {
@@ -143,54 +156,79 @@ function ReviewEventCard({
   event,
   selected,
   onToggle,
+  onRemindersChange,
 }: {
   event: DraftEvent
   selected: boolean
   onToggle: () => void
+  onRemindersChange: (reminders: EventReminders) => void
 }) {
+  const reminders = event.reminders ?? DEFAULT_REMINDERS
+  const reminderLines = describeReminders(event.reminders)
+
   return (
-    <label className="glass-control flex cursor-pointer gap-3 rounded-2xl border border-white/60 p-3 transition-colors hover:bg-white/45 dark:border-white/15 dark:hover:bg-white/10">
-      <input
-        type="checkbox"
-        checked={selected}
-        onChange={onToggle}
-        aria-label={`Include ${event.summary}`}
-        className="mt-0.5 size-4 shrink-0 accent-violet-600"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 flex-1 text-sm leading-snug font-medium wrap-break-word">
-            {event.summary}
+    <div
+      className={`glass-control flex flex-col rounded-2xl border border-white/60 transition-colors dark:border-white/15 ${
+        selected ? 'bg-white/45 dark:bg-white/10' : ''
+      }`}
+    >
+      <label className="flex cursor-pointer gap-3 p-3">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggle}
+          aria-label={`Include ${event.summary}`}
+          className="mt-0.5 size-4 shrink-0 accent-violet-600"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-0 flex-1 text-sm leading-snug font-medium wrap-break-word">
+              {event.summary}
+            </p>
+            <Badge variant="secondary" className="shrink-0">
+              {DATE_ONLY_PATTERN.test(event.start) ? 'All day' : 'Timed'}
+            </Badge>
+          </div>
+
+          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <CalendarDays className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+            <span className="wrap-break-word">{formatEventRange(event)}</span>
           </p>
-          <Badge variant="secondary" className="shrink-0">
-            {DATE_ONLY_PATTERN.test(event.start) ? 'All day' : 'Timed'}
-          </Badge>
+
+          {event.location ? (
+            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <MapPin className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+              <span className="wrap-break-word">{event.location}</span>
+            </p>
+          ) : null}
+
+          {event.attendees && event.attendees.length > 0 ? (
+            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <Users className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+              <span className="wrap-break-word">{event.attendees.join(', ')}</span>
+            </p>
+          ) : null}
+
+          {event.description ? (
+            <p className="line-clamp-2 text-xs text-muted-foreground">{event.description}</p>
+          ) : null}
         </div>
+      </label>
 
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <CalendarDays className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-          <span className="wrap-break-word">{formatEventRange(event)}</span>
-        </p>
-
-        {event.location ? (
+      <div className="flex flex-col gap-2 border-t border-white/50 px-3 py-3 dark:border-white/10">
+        {reminderLines.length > 0 ? (
           <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-            <span className="wrap-break-word">{event.location}</span>
+            <Bell className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+            <span className="wrap-break-word">{reminderLines.join(' · ')}</span>
           </p>
         ) : null}
-
-        {event.attendees && event.attendees.length > 0 ? (
-          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <Users className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-            <span className="wrap-break-word">{event.attendees.join(', ')}</span>
-          </p>
-        ) : null}
-
-        {event.description ? (
-          <p className="line-clamp-2 text-xs text-muted-foreground">{event.description}</p>
-        ) : null}
+        <ReminderField
+          idPrefix={`draft-${event.id}`}
+          value={reminders}
+          onChange={onRemindersChange}
+        />
       </div>
-    </label>
+    </div>
   )
 }
 
@@ -360,6 +398,12 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
     })
   }
 
+  function updateEventReminders(id: string, reminders: EventReminders) {
+    setDrafts((current) =>
+      current.map((event) => (event.id === id ? { ...event, reminders } : event)),
+    )
+  }
+
   const allSelected = drafts.length > 0 && selectedIds.size === drafts.length
   const selectedEvents = drafts.filter((event) => selectedIds.has(event.id))
   const requestBody = {
@@ -431,6 +475,7 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
                   event={event}
                   selected={selectedIds.has(event.id)}
                   onToggle={() => toggleEvent(event.id)}
+                  onRemindersChange={(reminders) => updateEventReminders(event.id, reminders)}
                 />
               ))}
             </div>

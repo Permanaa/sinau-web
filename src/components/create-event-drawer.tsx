@@ -26,8 +26,14 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import {
+  DEFAULT_REMINDERS,
+  ReminderField,
+  toReminderPayload,
+} from '@/components/reminder-field'
+import {
   DEFAULT_CALENDAR_ID,
   createCalendarEvents,
+  type EventReminders,
   type InsertEventItem,
 } from '@/lib/api/calendar-api'
 
@@ -189,6 +195,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
   const [end, setEnd] = useState<Date>(() => nextHour(1))
   const [timeZone, setTimeZone] = useState(browserTimeZone)
   const [attendees, setAttendees] = useState('')
+  const [reminders, setReminders] = useState<EventReminders>(DEFAULT_REMINDERS)
 
   const createEvent = useMutation({
     mutationFn: async (item: InsertEventItem) => {
@@ -234,7 +241,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
       return
     }
 
-    createEvent.mutate({
+    const item: InsertEventItem = {
       summary: trimmedSummary,
       description: description.trim(),
       location: location.trim(),
@@ -242,7 +249,12 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
       end: end.toISOString(),
       time_zone: timeZone,
       attendees: attendeeList,
-    })
+    }
+
+    const reminderPayload = toReminderPayload(reminders)
+    if (reminderPayload) item.reminders = reminderPayload
+
+    createEvent.mutate(item)
   }
 
   return (
@@ -326,6 +338,14 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
           <p className="text-xs text-muted-foreground">
             Separate multiple emails with commas.
           </p>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <ReminderField
+            idPrefix="event"
+            value={reminders}
+            onChange={setReminders}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5">

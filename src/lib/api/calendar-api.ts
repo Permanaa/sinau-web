@@ -15,6 +15,18 @@ export type CalendarEventsRange = {
 
 export const DEFAULT_CALENDAR_ID = 'primary'
 
+export type ReminderMethod = 'popup' | 'email'
+
+export type ReminderOverride = {
+  method: ReminderMethod
+  minutes: number
+}
+
+export type EventReminders = {
+  use_default: boolean
+  overrides: ReminderOverride[]
+}
+
 export type InsertEventItem = {
   summary: string
   description?: string
@@ -23,6 +35,7 @@ export type InsertEventItem = {
   end: string
   time_zone?: string
   attendees?: string[]
+  reminders?: EventReminders
 }
 
 export type CreateCalendarEventsRequest = {
