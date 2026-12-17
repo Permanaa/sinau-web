@@ -42,9 +42,9 @@ import {
 } from '@/lib/api/calendar-api'
 import {
   type GenerateCalendarEventsResult,
-  errorMessageOf,
   generateCalendarEvents,
 } from '@/lib/api/ai-event-api'
+import { errorMessageOf } from '@/lib/api/api-error'
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']

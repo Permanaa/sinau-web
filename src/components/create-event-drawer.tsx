@@ -30,6 +30,7 @@ import {
   ReminderField,
   toReminderPayload,
 } from '@/components/reminder-field'
+import { errorMessageOf } from '@/lib/api/api-error'
 import {
   DEFAULT_CALENDAR_ID,
   createCalendarEvents,
@@ -152,17 +153,6 @@ function parseAttendees(value: string) {
     .split(/[,;\n]/)
     .map((email) => email.trim())
     .filter(Boolean)
-}
-
-function errorMessageOf(result: { status: number; body: unknown; rawBody: string }) {
-  const body = result.body as { message?: unknown; error?: unknown } | null
-  const message =
-    (typeof body?.message === 'string' && body.message) ||
-    (typeof body?.error === 'string' && body.error) ||
-    (typeof result.body === 'string' && result.body) ||
-    result.rawBody
-
-  return message ? `HTTP ${result.status}: ${message}` : `HTTP ${result.status}`
 }
 
 export function CreateEventDrawer({

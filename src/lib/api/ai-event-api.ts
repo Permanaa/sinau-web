@@ -150,17 +150,6 @@ function parseExtraction(value: unknown): Record<string, unknown> | null {
   return Object.keys(extraction).length > 0 ? extraction : null
 }
 
-export function errorMessageOf(result: { status: number; body: unknown; rawBody: string }) {
-  const body = result.body as { message?: unknown; error?: unknown } | null
-  const message =
-    (typeof body?.message === 'string' && body.message) ||
-    (typeof body?.error === 'string' && body.error) ||
-    (typeof result.body === 'string' && result.body) ||
-    result.rawBody
-
-  return message ? `HTTP ${result.status}: ${message}` : `HTTP ${result.status}`
-}
-
 export async function generateCalendarEvents(
   input: GenerateCalendarEventsInput,
   signal?: AbortSignal,

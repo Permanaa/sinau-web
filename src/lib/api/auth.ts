@@ -68,7 +68,11 @@ export async function fetchCurrentUser(signal?: AbortSignal): Promise<AuthUser |
   if (response.status === 401 || response.status === 403) return null
 
   if (!response.ok) {
-    throw new Error(`Unable to load your account (HTTP ${response.status}).`)
+    throw new Error(
+      response.status >= 500
+        ? 'Unable to load your account. Please try again later.'
+        : `Unable to load your account (HTTP ${response.status}).`,
+    )
   }
 
   return normalizeUser(await response.json())
@@ -85,7 +89,11 @@ export async function fetchSignOut(signal?: AbortSignal): Promise<null> {
   if (response.status === 401 || response.status === 403) return null
 
   if (!response.ok) {
-    throw new Error(`Unable to load your account (HTTP ${response.status}).`)
+    throw new Error(
+      response.status >= 500
+        ? 'Unable to load your account. Please try again later.'
+        : `Unable to load your account (HTTP ${response.status}).`,
+    )
   }
 
   return await response.json()

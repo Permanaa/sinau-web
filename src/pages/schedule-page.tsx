@@ -50,7 +50,11 @@ export default function SchedulePage() {
       const result = await fetchCalendarEvents(range ?? {}, signal)
 
       if (!result.ok) {
-        throw new Error(`Unable to load your calendar (HTTP ${result.status}).`)
+        throw new Error(
+          result.status >= 500
+            ? 'Unable to load your calendar. Please try again later.'
+            : `Unable to load your calendar (HTTP ${result.status}).`,
+        )
       }
 
       return toEventInputs(parseCalendarEventsResponse(result.body).events)
