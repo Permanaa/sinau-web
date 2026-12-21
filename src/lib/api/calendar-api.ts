@@ -1,8 +1,5 @@
 import type { EventInput } from '@fullcalendar/react'
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1'
-).replace(/\/$/, '')
+import { API_BASE_URL, apiFetch } from '@/lib/api/client'
 
 export const calendarApi = {
   events: `${API_BASE_URL}/calendar/events`,
@@ -220,9 +217,8 @@ export async function createCalendarEvents(
   payload: CreateCalendarEventsRequest,
   signal?: AbortSignal,
 ): Promise<CalendarEventsWriteResult> {
-  const response = await fetch(calendarApi.events, {
+  const response = await apiFetch(calendarApi.events, {
     method: 'POST',
-    credentials: 'include',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
@@ -267,9 +263,8 @@ export async function deleteCalendarEvent(
   const id = eventId.trim()
   if (!id) throw new Error('Event id is required.')
 
-  const response = await fetch(buildCalendarEventUrl(id, calendarId), {
+  const response = await apiFetch(buildCalendarEventUrl(id, calendarId), {
     method: 'DELETE',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
     signal,
   })
@@ -302,9 +297,8 @@ export async function fetchCalendarEvents(
 ): Promise<CalendarEventsCallResult> {
   const url = buildCalendarEventsUrl(range)
   const started = performance.now()
-  const response = await fetch(url, {
+  const response = await apiFetch(url, {
     method: 'GET',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
     signal,
   })

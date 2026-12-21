@@ -3,10 +3,7 @@ import type {
   InsertEventItem,
   ReminderOverride,
 } from '@/lib/api/calendar-api'
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1'
-).replace(/\/$/, '')
+import { API_BASE_URL, apiFetch } from '@/lib/api/client'
 
 const AI_EVENTS_URL = (
   import.meta.env.VITE_AI_EVENTS_URL || `${API_BASE_URL}/calendar/events/generate`
@@ -169,7 +166,6 @@ export async function generateCalendarEvents(
 
     request = {
       method: 'POST',
-      credentials: 'include',
       headers: { Accept: 'application/json' },
       body: form,
       signal,
@@ -181,7 +177,6 @@ export async function generateCalendarEvents(
 
     request = {
       method: 'POST',
-      credentials: 'include',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
@@ -191,7 +186,7 @@ export async function generateCalendarEvents(
     }
   }
 
-  const response = await fetch(AI_EVENTS_URL, request)
+  const response = await apiFetch(AI_EVENTS_URL, request)
 
   const rawBody = await response.text()
 

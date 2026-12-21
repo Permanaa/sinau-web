@@ -1,13 +1,6 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1'
-).replace(/\/$/, '')
+import { ApiClientError, apiFetch, authApi } from '@/lib/api/client'
 
-export const authApi = {
-  googleLogin: `${API_BASE_URL}/auth/google/login`,
-  googleCallback: `${API_BASE_URL}/auth/google/callback`,
-  me: `${API_BASE_URL}/auth/google/me`,
-  logout: `${API_BASE_URL}/auth/google/logout`,
-} as const
+export { authApi }
 
 export type AuthUser = {
   id: string | null
@@ -58,12 +51,18 @@ export function startGoogleSignIn() {
 }
 
 export async function fetchCurrentUser(signal?: AbortSignal): Promise<AuthUser | null> {
-  const response = await fetch(authApi.me, {
-    method: 'GET',
-    credentials: 'include',
-    headers: { Accept: 'application/json' },
-    signal,
-  })
+  let response: Response
+
+  try {
+    response = await apiFetch(authApi.me, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+  } catch (cause) {
+    if (cause instanceof ApiClientError && cause.status === 401) return null
+    throw cause
+  }
 
   if (response.status === 401 || response.status === 403) return null
 
@@ -79,11 +78,11 @@ export async function fetchCurrentUser(signal?: AbortSignal): Promise<AuthUser |
 }
 
 export async function fetchSignOut(signal?: AbortSignal): Promise<null> {
-  const response = await fetch(authApi.logout, {
+  const response = await apiFetch(authApi.logout, {
     method: 'POST',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
     signal,
+    skipAuthRefresh: true,
   })
 
   if (response.status === 401 || response.status === 403) return null
