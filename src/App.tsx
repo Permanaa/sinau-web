@@ -5,6 +5,7 @@ import { DashboardPage } from '@/pages/dashboard-page'
 import { LoginPage } from '@/pages/login-page'
 import { AuthCallbackPage } from '@/pages/auth-callback-page'
 import SchedulePage from '@/pages/schedule-page'
+import SummarizePage from '@/pages/summarize-page'
 import { Toaster } from '@/components/ui/sonner'
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
             }
           >
             <Route index element={<SchedulePage />} />
+            <Route path="summarize" element={<SummarizePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
