@@ -82,6 +82,14 @@ export type SummariesListResult = {
   list: SummariesList
 }
 
+export type DeleteSummaryResult = {
+  ok: boolean
+  status: number
+  statusText: string
+  body: unknown
+  rawBody: string
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : {}
 }
@@ -264,6 +272,23 @@ export async function listSummaries(
     body,
     rawBody,
     list: parseSummariesListResponse(body),
+  }
+}
+
+export async function deleteSummary(id: number): Promise<DeleteSummaryResult> {
+  const response = await apiFetch(`${summarizeApi.summarize}/${encodeURIComponent(String(id))}`, {
+    method: 'DELETE',
+    headers: { Accept: 'application/json' },
+  })
+
+  const { body, rawBody } = await readResponseBody(response)
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    statusText: response.statusText,
+    body,
+    rawBody,
   }
 }
 

@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Sigma,
   Sparkles,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react'
@@ -26,6 +27,7 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   MAX_PDF_BYTES,
+  deleteSummary,
   errorMessageOfSummary,
   getSummary,
   listSummaries,
@@ -374,10 +376,34 @@ function EmptyTab({ text }: { text: string }) {
 function SavedSummariesCard({
   selectedId,
   onSelect,
+  onDeleted,
 }: {
   selectedId: number | null
   onSelect: (item: SavedSummaryItem) => void
+  onDeleted: (id: number) => void
 }) {
+  const queryClient = useQueryClient()
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await deleteSummary(id)
+      if (response.status === 204) return { alreadyGone: false }
+      if (response.status === 404) return { alreadyGone: true }
+      throw new Error(errorMessageOf(response))
+    },
+    onSuccess: ({ alreadyGone }, id) => {
+      toast.success(alreadyGone ? 'Summary was already deleted' : 'Summary deleted')
+      setConfirmDeleteId(null)
+      onDeleted(id)
+      void queryClient.invalidateQueries({ queryKey: ['summaries'] })
+    },
+    onError: (mutationError) => {
+      toast.error('Unable to delete summary', {
+        description: mutationError instanceof Error ? mutationError.message : undefined,
+        duration: 8000,
+      })
+    },
+  })
   const {
     data,
     error,
@@ -460,59 +486,108 @@ function SavedSummariesCard({
                 const title = item.title || item.file_name || 'Untitled summary'
                 const formattedDate = formatSavedDate(item.created_at)
 
+                const isConfirming = confirmDeleteId === item.id
+                const isDeleting = deleteMutation.isPending && deleteMutation.variables === item.id
+
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    aria-current={isSelected ? 'true' : undefined}
-                    onClick={() => onSelect(item)}
                     className={cn(
-                      'glass-control flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
+                      'glass-control rounded-2xl border transition-colors',
                       isSelected
                         ? 'border-violet-500/60 ring-2 ring-violet-500/25 dark:border-violet-400/50'
                         : 'border-white/60 hover:border-white/80 dark:border-white/15',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'flex size-9 shrink-0 items-center justify-center rounded-xl',
-                        isSelected
-                          ? 'bg-violet-500/20 text-violet-600 dark:text-violet-300'
-                          : 'bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300',
-                      )}
-                    >
-                      <FileText className="size-4" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium" title={title}>
-                        {title}
-                      </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-                        <span className="max-w-full truncate">{item.file_name || 'PDF'}</span>
-                        {item.page_count !== null ? (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{item.page_count} pages</span>
-                          </>
-                        ) : null}
-                        {formattedDate ? (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{formattedDate}</span>
-                          </>
-                        ) : null}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className={cn(
-                        'mt-1 size-4 shrink-0',
-                        isSelected
-                          ? 'text-violet-600 dark:text-violet-300'
-                          : 'text-muted-foreground',
-                      )}
-                      aria-hidden="true"
-                    />
-                  </button>
+                    <div className="flex items-start gap-1">
+                      <button
+                        type="button"
+                        aria-current={isSelected ? 'true' : undefined}
+                        onClick={() => onSelect(item)}
+                        className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl px-3.5 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        <span
+                          className={cn(
+                            'flex size-9 shrink-0 items-center justify-center rounded-xl',
+                            isSelected
+                              ? 'bg-violet-500/20 text-violet-600 dark:text-violet-300'
+                              : 'bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300',
+                          )}
+                        >
+                          <FileText className="size-4" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium" title={title}>
+                            {title}
+                          </span>
+                          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                            <span className="max-w-full truncate">{item.file_name || 'PDF'}</span>
+                            {item.page_count !== null ? (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>{item.page_count} pages</span>
+                              </>
+                            ) : null}
+                            {formattedDate ? (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>{formattedDate}</span>
+                              </>
+                            ) : null}
+                          </span>
+                        </span>
+                        <ChevronRight
+                          className={cn(
+                            'mt-1 size-4 shrink-0',
+                            isSelected
+                              ? 'text-violet-600 dark:text-violet-300'
+                              : 'text-muted-foreground',
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Delete ${title}`}
+                        className="mt-2 me-1.5 shrink-0 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => setConfirmDeleteId(isConfirming ? null : item.id)}
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                    {isConfirming ? (
+                      <div className="flex flex-col gap-2 border-t border-white/60 px-3.5 py-2.5 dark:border-white/15">
+                        <p className="text-xs text-muted-foreground">
+                          Delete this summary? This cannot be undone.
+                        </p>
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="rounded-lg"
+                            disabled={isDeleting}
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            className="rounded-lg"
+                            disabled={isDeleting}
+                            onClick={() => deleteMutation.mutate(item.id)}
+                          >
+                            {isDeleting ? 'Deleting…' : 'Delete'}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
                 )
               })}
             </div>
@@ -647,6 +722,10 @@ export default function SummarizePage() {
     summarize.mutate(file)
   }
 
+  function handleDeletedSaved(id: number) {
+    if (selectedId === id) setSelectedId(null)
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className={baseCardClass}>
@@ -763,7 +842,11 @@ export default function SummarizePage() {
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <SavedSummariesCard selectedId={selectedId} onSelect={handleSelectSaved} />
+        <SavedSummariesCard
+          selectedId={selectedId}
+          onSelect={handleSelectSaved}
+          onDeleted={handleDeletedSaved}
+        />
 
         <div id="summary-result" className="scroll-mt-4">
           {selectedId !== null ? (
