@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronRight,
   FileText,
-  HelpCircle,
   History,
   ListChecks,
   Loader2,
@@ -34,7 +33,6 @@ import {
   summarizePdf,
   type SavedSummaryItem,
   type SummarizeResult,
-  type SummaryQuestion,
 } from '@/lib/api/summarize-api'
 import { errorMessageOf } from '@/lib/api/api-error'
 import { cn } from '@/lib/utils'
@@ -130,42 +128,6 @@ function WarningsBox({ warnings }: { warnings: string[] }) {
   )
 }
 
-function QuestionCard({ question, index }: { question: SummaryQuestion; index: number }) {
-  const [showAnswer, setShowAnswer] = useState(false)
-
-  return (
-    <div className="glass-blur flex flex-col gap-2.5 rounded-2xl border border-white/60 p-3.5 dark:border-white/15">
-      <div className="flex items-start justify-between gap-2">
-        <p className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-snug font-medium">
-          <span className="shrink-0 text-violet-600 dark:text-violet-300">{index + 1}.</span>
-          <span className="wrap-break-word">{question.question}</span>
-        </p>
-        <Badge variant="outline" className="shrink-0 capitalize">
-          {question.type === 'multiple_choice' ? 'Multiple choice' : 'Open'}
-        </Badge>
-      </div>
-      {question.answer ? (
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="self-start rounded-lg"
-            onClick={() => setShowAnswer((current) => !current)}
-          >
-            {showAnswer ? 'Hide answer' : 'Show answer'}
-          </Button>
-          {showAnswer ? (
-            <p className="rounded-xl border border-white/60 bg-white/35 p-2.5 text-sm text-muted-foreground wrap-break-word dark:border-white/15 dark:bg-white/5">
-              {question.answer}
-            </p>
-          ) : null}
-        </>
-      ) : null}
-    </div>
-  )
-}
-
 function SummaryView({
   result,
   fallbackName,
@@ -224,11 +186,6 @@ function SummaryView({
                 <Sigma aria-hidden="true" />
                 Formulas
                 <span className="text-xs text-muted-foreground">{summary.formulas.length}</span>
-              </TabsTrigger>
-              <TabsTrigger value="questions" className="flex-1 gap-1.5 sm:flex-none">
-                <HelpCircle aria-hidden="true" />
-                Questions
-                <span className="text-xs text-muted-foreground">{summary.questions.length}</span>
               </TabsTrigger>
               <TabsTrigger value="cheat" className="flex-1 gap-1.5 sm:flex-none">
                 <Sparkles aria-hidden="true" />
@@ -317,22 +274,6 @@ function SummaryView({
                         </p>
                       ) : null}
                     </div>
-                  ))}
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="questions">
-              {summary.questions.length === 0 ? (
-                <EmptyTab text="No study questions in this summary." />
-              ) : (
-                <div className="flex flex-col gap-2.5">
-                  {summary.questions.map((question, index) => (
-                    <QuestionCard
-                      key={`${index}-${question.question}`}
-                      question={question}
-                      index={index}
-                    />
                   ))}
                 </div>
               )}
