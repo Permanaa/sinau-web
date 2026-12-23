@@ -1,12 +1,16 @@
 import { type DragEvent, useRef, useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { format } from 'date-fns'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  ChevronRight,
   FileText,
   HelpCircle,
+  History,
   ListChecks,
+  Loader2,
   RefreshCw,
   Sigma,
   Sparkles,
@@ -23,18 +27,31 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   MAX_PDF_BYTES,
   errorMessageOfSummary,
+  getSummary,
+  listSummaries,
   summarizePdf,
+  type SavedSummaryItem,
   type SummarizeResult,
   type SummaryQuestion,
 } from '@/lib/api/summarize-api'
+import { errorMessageOf } from '@/lib/api/api-error'
 import { cn } from '@/lib/utils'
 
 const baseCardClass =
   'glass-blur flex flex-col gap-(--card-spacing) overflow-hidden rounded-[28px] border border-white/60 py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] dark:border-white/15'
 
+const SUMMARIES_PAGE_SIZE = 20
+
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function formatSavedDate(value: string) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return format(date, 'MMM d, yyyy')
 }
 
 function isPdfFile(file: File) {
@@ -354,12 +371,195 @@ function EmptyTab({ text }: { text: string }) {
   )
 }
 
+function SavedSummariesCard({
+  selectedId,
+  onSelect,
+}: {
+  selectedId: number | null
+  onSelect: (item: SavedSummaryItem) => void
+}) {
+  const {
+    data,
+    error,
+    isPending,
+    isError,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: ['summaries'],
+    queryFn: async ({ pageParam, signal }) => {
+      const result = await listSummaries(SUMMARIES_PAGE_SIZE, pageParam, signal)
+      if (!result.ok) throw new Error(errorMessageOf(result))
+      return result.list
+    },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) =>
+      lastPage.count >= lastPage.limit ? lastPage.offset + lastPage.count : undefined,
+  })
+
+  const items = data?.pages.flatMap((page) => page.summaries) ?? []
+
+  return (
+    <div className={cn(baseCardClass, 'lg:sticky lg:top-4')}>
+      <CardHeader className="flex flex-row items-start justify-between gap-3 px-5">
+        <div className="min-w-0">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <History className="size-4 shrink-0 text-violet-600 dark:text-violet-300" aria-hidden="true" />
+            Saved summaries
+          </CardTitle>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Your previous summaries, newest first.
+          </p>
+        </div>
+        {items.length > 0 ? (
+          <Badge variant="outline" className="mt-0.5 shrink-0">
+            {items.length}
+          </Badge>
+        ) : null}
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2.5 px-5">
+        {isPending ? (
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/60 px-4 py-8 text-center dark:border-white/15">
+            <Loader2
+              className="size-5 animate-spin text-violet-600 dark:text-violet-300"
+              aria-hidden="true"
+            />
+            <p className="text-sm text-muted-foreground">Loading your summaries…</p>
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-6 text-center">
+            <p className="text-sm font-medium">Unable to load your summaries</p>
+            <p className="text-xs text-muted-foreground wrap-break-word">
+              {error instanceof Error ? error.message : 'Please try again later.'}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-lg"
+              onClick={() => void refetch()}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/60 px-4 py-8 text-center dark:border-white/15">
+            <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm font-medium">No saved summaries yet</p>
+            <p className="max-w-xs text-xs text-muted-foreground">
+              Upload a PDF and select Summarize. Your summary will be saved here.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="flex max-h-[32rem] flex-col gap-2 overflow-y-auto pe-1 lg:max-h-[calc(100vh-12rem)]">
+              {items.map((item) => {
+                const isSelected = selectedId === item.id
+                const title = item.title || item.file_name || 'Untitled summary'
+                const formattedDate = formatSavedDate(item.created_at)
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={isSelected ? 'true' : undefined}
+                    onClick={() => onSelect(item)}
+                    className={cn(
+                      'glass-control flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
+                      isSelected
+                        ? 'border-violet-500/60 ring-2 ring-violet-500/25 dark:border-violet-400/50'
+                        : 'border-white/60 hover:border-white/80 dark:border-white/15',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'flex size-9 shrink-0 items-center justify-center rounded-xl',
+                        isSelected
+                          ? 'bg-violet-500/20 text-violet-600 dark:text-violet-300'
+                          : 'bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300',
+                      )}
+                    >
+                      <FileText className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium" title={title}>
+                        {title}
+                      </span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                        <span className="max-w-full truncate">{item.file_name || 'PDF'}</span>
+                        {item.page_count !== null ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{item.page_count} pages</span>
+                          </>
+                        ) : null}
+                        {formattedDate ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{formattedDate}</span>
+                          </>
+                        ) : null}
+                      </span>
+                    </span>
+                    <ChevronRight
+                      className={cn(
+                        'mt-1 size-4 shrink-0',
+                        isSelected
+                          ? 'text-violet-600 dark:text-violet-300'
+                          : 'text-muted-foreground',
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+                )
+              })}
+            </div>
+            {hasNextPage ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="glass h-9 self-center rounded-xl px-4"
+                disabled={isFetchingNextPage}
+                onClick={() => void fetchNextPage()}
+              >
+                {isFetchingNextPage ? (
+                  <>
+                    <Loader2 className="animate-spin" aria-hidden="true" />
+                    Loading…
+                  </>
+                ) : (
+                  'Load more'
+                )}
+              </Button>
+            ) : null}
+          </>
+        )}
+      </CardContent>
+    </div>
+  )
+}
+
 export default function SummarizePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const queryClient = useQueryClient()
   const [file, setFile] = useState<File | null>(null)
   const [isDragging, setDragging] = useState(false)
   const [result, setResult] = useState<SummarizeResult | null>(null)
   const [submittedName, setSubmittedName] = useState('')
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+
+  const detail = useQuery({
+    queryKey: ['summaries', 'detail', selectedId],
+    queryFn: async ({ signal }) => {
+      const response = await getSummary(selectedId as number, signal)
+      if (!response.ok) throw new Error(errorMessageOfSummary(response))
+      return response
+    },
+    enabled: selectedId !== null,
+    retry: false,
+  })
 
   const summarize = useMutation({
     mutationFn: async (pdf: File) => {
@@ -368,8 +568,10 @@ export default function SummarizePage() {
       return response
     },
     onSuccess: (response, pdf) => {
+      setSelectedId(null)
       setResult(response)
       setSubmittedName(pdf.name)
+      void queryClient.invalidateQueries({ queryKey: ['summaries'] })
       if (response.cached) {
         toast.info('Loaded saved summary', {
           description: 'This PDF was already summarized before. No new AI call was made.',
@@ -406,6 +608,7 @@ export default function SummarizePage() {
     }
 
     setFile(nextFile)
+    setSelectedId(null)
     setResult(null)
     setSubmittedName('')
   }
@@ -419,9 +622,24 @@ export default function SummarizePage() {
   function clearFile() {
     if (summarize.isPending) return
     setFile(null)
+    setSelectedId(null)
     setResult(null)
     setSubmittedName('')
     if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  function handleSelectSaved(item: SavedSummaryItem) {
+    setSelectedId(item.id)
+    setResult(null)
+    setSubmittedName('')
+
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => {
+        document
+          .getElementById('summary-result')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
   }
 
   function handleSummarize() {
@@ -544,20 +762,65 @@ export default function SummarizePage() {
         </CardContent>
       </div>
 
-      <div id="summary-result" className="scroll-mt-4">
-        {result ? (
-          <SummaryView result={result} fallbackName={submittedName} />
-        ) : !summarize.isPending ? (
-          <div className={baseCardClass}>
-            <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
-              <FileText className="size-6 text-muted-foreground" aria-hidden="true" />
-              <p className="text-sm font-medium">No summary yet</p>
-              <p className="max-w-sm text-xs text-muted-foreground">
-                Upload a PDF and select Summarize. The result will appear here.
-              </p>
-            </CardContent>
-          </div>
-        ) : null}
+      <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <SavedSummariesCard selectedId={selectedId} onSelect={handleSelectSaved} />
+
+        <div id="summary-result" className="scroll-mt-4">
+          {selectedId !== null ? (
+            detail.isPending ? (
+              <div className={baseCardClass}>
+                <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                  <Loader2
+                    className="size-6 animate-spin text-violet-600 dark:text-violet-300"
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm font-medium">Loading summary…</p>
+                  <p className="text-xs text-muted-foreground">
+                    Getting your saved summary.
+                  </p>
+                </CardContent>
+              </div>
+            ) : detail.isError ? (
+              <div className={baseCardClass}>
+                <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                  <AlertTriangle
+                    className="size-6 text-amber-600 dark:text-amber-300"
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm font-medium">Unable to load this summary</p>
+                  <p className="max-w-sm text-xs text-muted-foreground wrap-break-word">
+                    {detail.error instanceof Error
+                      ? detail.error.message
+                      : 'Please try again later.'}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-lg"
+                    onClick={() => void detail.refetch()}
+                  >
+                    Try again
+                  </Button>
+                </CardContent>
+              </div>
+            ) : detail.data ? (
+              <SummaryView result={detail.data} fallbackName="" />
+            ) : null
+          ) : result ? (
+            <SummaryView result={result} fallbackName={submittedName} />
+          ) : !summarize.isPending ? (
+            <div className={baseCardClass}>
+              <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                <FileText className="size-6 text-muted-foreground" aria-hidden="true" />
+                <p className="text-sm font-medium">No summary yet</p>
+                <p className="max-w-sm text-xs text-muted-foreground">
+                  Upload a PDF and select Summarize, or open a saved summary from the list.
+                </p>
+              </CardContent>
+            </div>
+          ) : null}
+        </div>
       </div>
     </div>
   )

@@ -1,7 +1,9 @@
 import { API_BASE_URL, apiFetch } from '@/lib/api/client'
+import { errorMessageOf } from '@/lib/api/api-error'
 
 export const summarizeApi = {
   summarize: `${API_BASE_URL}/summarize`,
+  list: `${API_BASE_URL}/summarize/list`,
 } as const
 
 export const MAX_PDF_BYTES = 20 * 1024 * 1024
@@ -53,6 +55,31 @@ export type SummarizeResult = {
   page_count: number | null
   summary: StudySummary | null
   warnings: string[]
+}
+
+export type SavedSummaryItem = {
+  id: number
+  provider: string | null
+  title: string
+  file_name: string
+  page_count: number | null
+  created_at: string
+}
+
+export type SummariesList = {
+  limit: number
+  offset: number
+  count: number
+  summaries: SavedSummaryItem[]
+}
+
+export type SummariesListResult = {
+  ok: boolean
+  status: number
+  statusText: string
+  body: unknown
+  rawBody: string
+  list: SummariesList
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -165,6 +192,98 @@ export function parseSummarizeResponse(
   }
 }
 
+async function readResponseBody(
+  response: Response,
+): Promise<{ body: unknown; rawBody: string }> {
+  const rawBody = await response.text()
+
+  if (!rawBody) return { body: null, rawBody }
+
+  try {
+    return { body: JSON.parse(rawBody), rawBody }
+  } catch {
+    return { body: rawBody, rawBody }
+  }
+}
+
+function parseSavedSummaryItem(value: unknown): SavedSummaryItem | null {
+  const raw = asRecord(value)
+  const id = typeof raw.id === 'number' ? raw.id : null
+  if (id === null) return null
+
+  return {
+    id,
+    provider: asString(raw.provider) || null,
+    title: asString(raw.title),
+    file_name: asString(raw.file_name),
+    page_count: typeof raw.page_count === 'number' ? raw.page_count : null,
+    created_at: asString(raw.created_at),
+  }
+}
+
+export function parseSummariesListResponse(payload: unknown): SummariesList {
+  const root = asRecord(payload)
+  const summaries = Array.isArray(root.summaries)
+    ? root.summaries
+        .map(parseSavedSummaryItem)
+        .filter((item): item is SavedSummaryItem => item !== null)
+    : []
+
+  return {
+    limit: typeof root.limit === 'number' ? root.limit : summaries.length,
+    offset: typeof root.offset === 'number' ? root.offset : 0,
+    count: typeof root.count === 'number' ? root.count : summaries.length,
+    summaries,
+  }
+}
+
+function buildSummariesListUrl(limit: number, offset: number) {
+  const url = new URL(summarizeApi.list)
+  url.searchParams.set('limit', String(limit))
+  url.searchParams.set('offset', String(offset))
+  return url.toString()
+}
+
+export async function listSummaries(
+  limit = 20,
+  offset = 0,
+  signal?: AbortSignal,
+): Promise<SummariesListResult> {
+  const response = await apiFetch(buildSummariesListUrl(limit, offset), {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+
+  const { body, rawBody } = await readResponseBody(response)
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    statusText: response.statusText,
+    body,
+    rawBody,
+    list: parseSummariesListResponse(body),
+  }
+}
+
+export async function getSummary(id: number, signal?: AbortSignal): Promise<SummarizeResult> {
+  const response = await apiFetch(`${summarizeApi.summarize}/${encodeURIComponent(String(id))}`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+
+  const { body, rawBody } = await readResponseBody(response)
+
+  return parseSummarizeResponse(body, {
+    status: response.status,
+    statusText: response.statusText,
+    ok: response.ok,
+    rawBody,
+  })
+}
+
 export async function summarizePdf(
   file: File,
   signal?: AbortSignal,
@@ -179,18 +298,7 @@ export async function summarizePdf(
     signal,
   })
 
-  const rawBody = await response.text()
-
-  let body: unknown
-  if (!rawBody) {
-    body = null
-  } else {
-    try {
-      body = JSON.parse(rawBody)
-    } catch {
-      body = rawBody
-    }
-  }
+  const { body, rawBody } = await readResponseBody(response)
 
   return parseSummarizeResponse(body, {
     status: response.status,
@@ -201,8 +309,5 @@ export async function summarizePdf(
 }
 
 export function errorMessageOfSummary(result: SummarizeResult) {
-  const root = asRecord(result.body)
-  const error = asString(root.error)
-  if (error) return error
-  return result.rawBody
+  return errorMessageOf(result)
 }
