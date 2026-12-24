@@ -8,6 +8,7 @@ import {
   Layers,
   Loader2,
   Sparkles,
+  Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -27,6 +28,7 @@ import {
   DEFAULT_FLASHCARD_COUNT,
   MAX_FLASHCARD_COUNT,
   MIN_FLASHCARD_COUNT,
+  deleteFlashcards,
   errorMessageOfFlashcards,
   generateFlashcards,
   getFlashcardDetail,
@@ -117,10 +119,38 @@ function FlashcardGrid({
 function SavedFlashcardsCard({
   selectedId,
   onSelect,
+  onDeleted,
 }: {
   selectedId: number | null
   onSelect: (item: SavedFlashcardItem) => void
+  onDeleted: (summaryId: number) => void
 }) {
+  const queryClient = useQueryClient()
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+  const deleteMutation = useMutation({
+    mutationFn: async (summaryId: number) => {
+      const response = await deleteFlashcards(summaryId)
+      if (response.ok) return { alreadyGone: false, deleted: response.deleted }
+      if (response.status === 404) return { alreadyGone: true, deleted: 0 }
+      throw new Error(errorMessageOf(response))
+    },
+    onSuccess: ({ alreadyGone, deleted }, summaryId) => {
+      toast.success(alreadyGone ? 'Flashcards were already deleted' : 'Flashcards deleted', {
+        description: alreadyGone
+          ? undefined
+          : `${deleted} ${deleted === 1 ? 'card was' : 'cards were'} deleted. The summary is kept.`,
+      })
+      setConfirmDeleteId(null)
+      onDeleted(summaryId)
+      void queryClient.invalidateQueries({ queryKey: ['flashcards'] })
+    },
+    onError: (mutationError) => {
+      toast.error('Unable to delete flashcards', {
+        description: mutationError instanceof Error ? mutationError.message : undefined,
+        duration: 8000,
+      })
+    },
+  })
   const {
     data,
     error,
@@ -203,57 +233,107 @@ function SavedFlashcardsCard({
                 const title = item.title || item.file_name || `Summary #${item.summary_id}`
                 const formattedDate = formatSavedDate(item.created_at)
 
+                const isConfirming = confirmDeleteId === item.summary_id
+                const isDeleting =
+                  deleteMutation.isPending && deleteMutation.variables === item.summary_id
+
                 return (
-                  <button
+                  <div
                     key={item.summary_id}
-                    type="button"
-                    aria-current={isSelected ? 'true' : undefined}
-                    onClick={() => onSelect(item)}
                     className={cn(
-                      'glass-control flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                      'glass-control rounded-2xl border transition-colors',
                       isSelected
                         ? 'border-violet-500/60 ring-2 ring-violet-500/25 dark:border-violet-400/50'
                         : 'border-white/60 hover:border-white/80 dark:border-white/15',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'flex size-9 shrink-0 items-center justify-center rounded-xl',
-                        isSelected
-                          ? 'bg-violet-500/20 text-violet-600 dark:text-violet-300'
-                          : 'bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300',
-                      )}
-                    >
-                      <Layers className="size-4" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium" title={title}>
-                        {title}
-                      </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-                        <span className="max-w-full truncate">{item.file_name || 'PDF'}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {item.card_count} {item.card_count === 1 ? 'card' : 'cards'}
+                    <div className="flex items-start gap-1">
+                      <button
+                        type="button"
+                        aria-current={isSelected ? 'true' : undefined}
+                        onClick={() => onSelect(item)}
+                        className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl px-3.5 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        <span
+                          className={cn(
+                            'flex size-9 shrink-0 items-center justify-center rounded-xl',
+                            isSelected
+                              ? 'bg-violet-500/20 text-violet-600 dark:text-violet-300'
+                              : 'bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300',
+                          )}
+                        >
+                          <Layers className="size-4" aria-hidden="true" />
                         </span>
-                        {formattedDate ? (
-                          <>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium" title={title}>
+                            {title}
+                          </span>
+                          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                            <span className="max-w-full truncate">{item.file_name || 'PDF'}</span>
                             <span aria-hidden="true">·</span>
-                            <span>{formattedDate}</span>
-                          </>
-                        ) : null}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className={cn(
-                        'mt-1 size-4 shrink-0',
-                        isSelected
-                          ? 'text-violet-600 dark:text-violet-300'
-                          : 'text-muted-foreground',
-                      )}
-                      aria-hidden="true"
-                    />
-                  </button>
+                            <span>
+                              {item.card_count} {item.card_count === 1 ? 'card' : 'cards'}
+                            </span>
+                            {formattedDate ? (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>{formattedDate}</span>
+                              </>
+                            ) : null}
+                          </span>
+                        </span>
+                        <ChevronRight
+                          className={cn(
+                            'mt-1 size-4 shrink-0',
+                            isSelected
+                              ? 'text-violet-600 dark:text-violet-300'
+                              : 'text-muted-foreground',
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Delete flashcards for ${title}`}
+                        className="mt-2 me-1.5 shrink-0 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => setConfirmDeleteId(isConfirming ? null : item.summary_id)}
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                    {isConfirming ? (
+                      <div className="flex flex-col gap-2 border-t border-white/60 px-3.5 py-2.5 dark:border-white/15">
+                        <p className="text-xs text-muted-foreground">
+                          Delete these flashcards? The summary is kept. This cannot be undone.
+                        </p>
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="rounded-lg"
+                            disabled={isDeleting}
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            className="rounded-lg"
+                            disabled={isDeleting}
+                            onClick={() => deleteMutation.mutate(item.summary_id)}
+                          >
+                            {isDeleting ? 'Deleting…' : 'Delete'}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
                 )
               })}
             </div>
@@ -382,6 +462,13 @@ export default function FlashcardPage() {
   function handleGenerate() {
     if (generate.isPending || generateSummaryId === null || !countIsValid) return
     generate.mutate({ summaryId: generateSummaryId, cardCount: parsedCount })
+  }
+
+  function handleDeletedSaved(summaryId: number) {
+    if (selectedId === summaryId) {
+      setSelectedId(null)
+      setGenerateWarnings([])
+    }
   }
 
   function handleSelectSaved(item: SavedFlashcardItem) {
@@ -515,7 +602,11 @@ export default function FlashcardPage() {
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <SavedFlashcardsCard selectedId={selectedId} onSelect={handleSelectSaved} />
+        <SavedFlashcardsCard
+          selectedId={selectedId}
+          onSelect={handleSelectSaved}
+          onDeleted={handleDeletedSaved}
+        />
 
         <div id="flashcard-detail" className="scroll-mt-4">
           {selectedId !== null ? (

@@ -62,6 +62,16 @@ export type FlashcardDetailResult = {
   detail: FlashcardDetail | null
 }
 
+export type DeleteFlashcardsResult = {
+  ok: boolean
+  status: number
+  statusText: string
+  body: unknown
+  rawBody: string
+  summary_id: number | null
+  deleted: number
+}
+
 export type GenerateFlashcardsResult = {
   ok: boolean
   status: number
@@ -255,6 +265,29 @@ export async function getFlashcardDetail(
     body,
     rawBody,
     detail: response.ok ? parseFlashcardDetail(body) : null,
+  }
+}
+
+export async function deleteFlashcards(summaryId: number): Promise<DeleteFlashcardsResult> {
+  const response = await apiFetch(
+    `${flashcardApi.detail}/${encodeURIComponent(String(summaryId))}`,
+    {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+    },
+  )
+
+  const { body, rawBody } = await readResponseBody(response)
+  const root = asRecord(body)
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    statusText: response.statusText,
+    body,
+    rawBody,
+    summary_id: typeof root.summary_id === 'number' ? root.summary_id : null,
+    deleted: typeof root.deleted === 'number' ? root.deleted : 0,
   }
 }
 
