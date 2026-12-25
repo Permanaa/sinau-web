@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { format } from 'date-fns'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -498,10 +499,18 @@ function SavedFlashcardsCard({
   )
 }
 
+function summaryIdFromParam(value: string | null) {
+  if (!value) return null
+  const id = Number(value)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 export default function FlashcardPage() {
   const queryClient = useQueryClient()
-  const [selectedId, setSelectedId] = useState<number | null>(null)
-  const [isCardDialogOpen, setIsCardDialogOpen] = useState(false)
+  const [searchParams] = useSearchParams()
+  const requestedSummaryId = summaryIdFromParam(searchParams.get('summary'))
+  const [selectedId, setSelectedId] = useState<number | null>(requestedSummaryId)
+  const [isCardDialogOpen, setIsCardDialogOpen] = useState(requestedSummaryId !== null)
   const [cardIndex, setCardIndex] = useState(0)
   const [generateSummaryId, setGenerateSummaryId] = useState<number | null>(null)
   const [count, setCount] = useState<string>(String(DEFAULT_FLASHCARD_COUNT))

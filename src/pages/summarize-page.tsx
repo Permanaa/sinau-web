@@ -1,4 +1,5 @@
 import { type DragEvent, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { format } from 'date-fns'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -8,6 +9,7 @@ import {
   ChevronRight,
   FileText,
   History,
+  Layers,
   ListChecks,
   Loader2,
   RefreshCw,
@@ -24,6 +26,11 @@ import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  DEFAULT_FLASHCARD_COUNT,
+  errorMessageOfFlashcards,
+  generateFlashcards,
+} from '@/lib/api/flashcard-api'
 import {
   MAX_PDF_BYTES,
   deleteSummary,
@@ -61,11 +68,16 @@ function isPdfFile(file: File) {
 function SummaryMeta({
   result,
   fallbackName,
+  onGenerateFlashcards,
+  isGeneratingFlashcards,
 }: {
   result: SummarizeResult
   fallbackName: string
+  onGenerateFlashcards?: (summaryId: number) => void
+  isGeneratingFlashcards?: boolean
 }) {
   const title = result.title || result.summary?.title || fallbackName
+  const summaryId = result.id
 
   return (
     <div className={baseCardClass}>
@@ -101,6 +113,28 @@ function SummaryMeta({
                 {result.provider}
               </Badge>
             ) : null}
+            {summaryId !== null && onGenerateFlashcards ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 rounded-xl"
+                disabled={isGeneratingFlashcards}
+                onClick={() => onGenerateFlashcards(summaryId)}
+              >
+                {isGeneratingFlashcards ? (
+                  <>
+                    <Loader2 className="animate-spin" aria-hidden="true" />
+                    Generating…
+                  </>
+                ) : (
+                  <>
+                    <Layers aria-hidden="true" />
+                    Generate flashcards
+                  </>
+                )}
+              </Button>
+            ) : null}
           </div>
         </div>
       </CardHeader>
@@ -131,9 +165,13 @@ function WarningsBox({ warnings }: { warnings: string[] }) {
 function SummaryView({
   result,
   fallbackName,
+  onGenerateFlashcards,
+  generatingSummaryId,
 }: {
   result: SummarizeResult
   fallbackName: string
+  onGenerateFlashcards?: (summaryId: number) => void
+  generatingSummaryId?: number | null
 }) {
   const summary = result.summary
 
@@ -149,7 +187,14 @@ function SummaryView({
 
   return (
     <div className="flex flex-col gap-4">
-      <SummaryMeta result={result} fallbackName={fallbackName} />
+      <SummaryMeta
+        result={result}
+        fallbackName={fallbackName}
+        onGenerateFlashcards={onGenerateFlashcards}
+        isGeneratingFlashcards={
+          generatingSummaryId != null && result.id === generatingSummaryId
+        }
+      />
       <WarningsBox warnings={result.warnings} />
 
       {summary.overview ? (
@@ -559,6 +604,7 @@ function SavedSummariesCard({
 
 export default function SummarizePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [file, setFile] = useState<File | null>(null)
   const [isDragging, setDragging] = useState(false)
@@ -575,6 +621,33 @@ export default function SummarizePage() {
     },
     enabled: selectedId !== null,
     retry: false,
+  })
+
+  const generateFlashcardsMutation = useMutation({
+    mutationFn: async (summaryId: number) => {
+      const response = await generateFlashcards(summaryId, DEFAULT_FLASHCARD_COUNT)
+      if (!response.ok) throw new Error(errorMessageOfFlashcards(response))
+      return response
+    },
+    onSuccess: (response) => {
+      toast.success('Flashcards ready', {
+        description: `${response.cards.length} cards were generated and saved.`,
+        action:
+          response.summary_id !== null
+            ? {
+                label: 'Open flashcards',
+                onClick: () => navigate(`/dashboard/flashcards?summary=${response.summary_id}`),
+              }
+            : undefined,
+      })
+      void queryClient.invalidateQueries({ queryKey: ['flashcards'] })
+    },
+    onError: (mutationError) => {
+      toast.error('Unable to generate flashcards', {
+        description: mutationError instanceof Error ? mutationError.message : undefined,
+        duration: 8000,
+      })
+    },
   })
 
   const summarize = useMutation({
@@ -829,10 +902,28 @@ export default function SummarizePage() {
                 </CardContent>
               </div>
             ) : detail.data ? (
-              <SummaryView result={detail.data} fallbackName="" />
+              <SummaryView
+                result={detail.data}
+                fallbackName=""
+                onGenerateFlashcards={(summaryId) => generateFlashcardsMutation.mutate(summaryId)}
+                generatingSummaryId={
+                  generateFlashcardsMutation.isPending
+                    ? (generateFlashcardsMutation.variables ?? null)
+                    : null
+                }
+              />
             ) : null
           ) : result ? (
-            <SummaryView result={result} fallbackName={submittedName} />
+            <SummaryView
+              result={result}
+              fallbackName={submittedName}
+              onGenerateFlashcards={(summaryId) => generateFlashcardsMutation.mutate(summaryId)}
+              generatingSummaryId={
+                generateFlashcardsMutation.isPending
+                  ? (generateFlashcardsMutation.variables ?? null)
+                  : null
+              }
+            />
           ) : !summarize.isPending ? (
             <div className={baseCardClass}>
               <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
