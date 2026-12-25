@@ -3,10 +3,12 @@ import { format } from 'date-fns'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
+  ChevronLeft,
   ChevronRight,
   History,
   Layers,
   Loader2,
+  RotateCw,
   Sparkles,
   Trash2,
 } from 'lucide-react'
@@ -14,6 +16,14 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
@@ -74,45 +84,171 @@ function WarningsBox({ warnings }: { warnings: string[] }) {
   )
 }
 
-function FlashcardGrid({
-  cards,
-}: {
-  cards: { id: number; front: string; back: string }[]
-}) {
-  if (cards.length === 0) {
-    return (
-      <div className={baseCardClass}>
-        <CardContent className="px-5 text-sm text-muted-foreground">
-          There are no cards to show.
-        </CardContent>
-      </div>
-    )
-  }
+const cardFaceClass =
+  'glass-blur absolute inset-0 flex flex-col gap-2 overflow-y-auto rounded-[22px] border border-white/60 p-5 text-left shadow-[var(--glass-control-shadow)] dark:border-white/15 [backface-visibility:hidden]'
+
+function FlashcardFlipCard({ front, back }: { front: string; back: string }) {
+  const [flipped, setFlipped] = useState(false)
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {cards.map((card, index) => (
+    <button
+      type="button"
+      onClick={() => setFlipped((value) => !value)}
+      aria-pressed={flipped}
+      aria-label={flipped ? 'Show the front of the card' : 'Show the back of the card'}
+      className="relative block h-64 w-full rounded-[22px] outline-none transition-shadow focus-visible:ring-3 focus-visible:ring-ring/50 hover:shadow-[var(--glass-shadow)] [perspective:1200px] sm:h-72"
+    >
+      <div
+        className={cn(
+          'relative h-full w-full transition-transform duration-500 [transform-style:preserve-3d]',
+          flipped && '[transform:rotateY(180deg)]',
+        )}
+      >
+        <div className={cardFaceClass}>
+          <span className="text-[0.65rem] font-semibold tracking-wider text-muted-foreground uppercase">
+            Front
+          </span>
+          <p className="my-auto text-base font-medium leading-relaxed wrap-break-word">
+            {front}
+          </p>
+        </div>
         <div
-          key={card.id}
-          className="glass-blur flex flex-col gap-3 rounded-2xl border border-white/60 p-4 dark:border-white/15"
+          className={cn(
+            cardFaceClass,
+            'bg-black/5 [transform:rotateY(180deg)] dark:bg-black/30',
+          )}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[0.65rem] font-semibold tracking-wider text-muted-foreground uppercase">
-              Card {index + 1}
-            </span>
+          <span className="text-[0.65rem] font-semibold tracking-wider text-muted-foreground uppercase">
+            Back
+          </span>
+          <p className="my-auto text-sm leading-relaxed text-muted-foreground wrap-break-word">
+            {back}
+          </p>
+        </div>
+      </div>
+    </button>
+  )
+}
+
+function FlashcardViewerDialog({
+  open,
+  onOpenChange,
+  detail,
+  isPending,
+  errorMessage,
+  onRetry,
+  warnings,
+  cardIndex,
+  onCardIndexChange,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  detail: FlashcardDetail | undefined
+  isPending: boolean
+  errorMessage: string | null
+  onRetry: () => void
+  warnings: string[]
+  cardIndex: number
+  onCardIndexChange: (index: number) => void
+}) {
+  const cards = detail?.cards ?? []
+  const total = cards.length
+  const safeIndex = total === 0 ? 0 : Math.min(Math.max(cardIndex, 0), total - 1)
+  const card = cards[safeIndex]
+  const title = detail
+    ? detail.title || detail.file_name || `Summary #${detail.summary_id}`
+    : 'Flashcards'
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="glass-blur max-h-[90vh] gap-4 overflow-y-auto rounded-[28px] border border-white/60 p-5 shadow-[var(--glass-shadow)] ring-1 ring-white/40 sm:max-w-lg dark:border-white/15 dark:ring-white/10"
+        style={{ backgroundColor: 'var(--glass-fill)' }}
+      >
+        <DialogHeader className="pe-8">
+          <DialogTitle className="flex items-center gap-2 text-base">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300">
               <Layers className="size-3.5" aria-hidden="true" />
             </span>
+            <span className="wrap-break-word">{title}</span>
+          </DialogTitle>
+          <DialogDescription className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+            <span className="max-w-full truncate">{detail?.file_name || 'PDF'}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {total} {total === 1 ? 'card' : 'cards'}
+            </span>
+          </DialogDescription>
+        </DialogHeader>
+
+        {isPending ? (
+          <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+            <Loader2
+              className="size-6 animate-spin text-violet-600 dark:text-violet-300"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-medium">Loading flashcards…</p>
+            <p className="text-xs text-muted-foreground">Getting the saved cards.</p>
           </div>
-          <p className="text-sm font-medium leading-relaxed wrap-break-word">{card.front}</p>
-          <div className="rounded-xl border border-white/60 bg-black/5 p-3 dark:border-white/15 dark:bg-black/30">
-            <p className="text-sm leading-relaxed text-muted-foreground wrap-break-word">
-              {card.back}
+        ) : errorMessage ? (
+          <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
+            <AlertTriangle
+              className="size-6 text-amber-600 dark:text-amber-300"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-medium">Unable to load these flashcards</p>
+            <p className="max-w-sm text-xs text-muted-foreground wrap-break-word">{errorMessage}</p>
+            <Button type="button" variant="outline" size="sm" className="rounded-lg" onClick={onRetry}>
+              Try again
+            </Button>
+          </div>
+        ) : !card ? (
+          <div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
+            <Layers className="size-5 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm font-medium">No cards to show</p>
+            <p className="max-w-xs text-xs text-muted-foreground">
+              Generate cards again from this summary.
             </p>
           </div>
-        </div>
-      ))}
-    </div>
+        ) : (
+          <>
+            <WarningsBox warnings={warnings} />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <Badge variant="outline" className="shrink-0">
+                Card {safeIndex + 1} of {total}
+              </Badge>
+              <span className="flex items-center gap-1">
+                <RotateCw className="size-3" aria-hidden="true" />
+                Click the card to flip
+              </span>
+            </div>
+            <FlashcardFlipCard key={card.id} front={card.front} back={card.back} />
+            <DialogFooter className="-mx-0 -mb-0 flex-row items-center justify-between gap-2 rounded-b-none border-none bg-transparent p-0">
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-xl"
+                disabled={safeIndex <= 0}
+                onClick={() => onCardIndexChange(safeIndex - 1)}
+              >
+                <ChevronLeft aria-hidden="true" />
+                Previous
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-xl"
+                disabled={safeIndex >= total - 1}
+                onClick={() => onCardIndexChange(safeIndex + 1)}
+              >
+                Next
+                <ChevronRight aria-hidden="true" />
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -362,45 +498,11 @@ function SavedFlashcardsCard({
   )
 }
 
-function FlashcardDetailView({
-  detail,
-  warnings,
-}: {
-  detail: FlashcardDetail
-  warnings: string[]
-}) {
-  const title = detail.title || detail.file_name || `Summary #${detail.summary_id}`
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className={baseCardClass}>
-        <CardHeader className="flex flex-wrap items-start justify-between gap-3 px-5">
-          <div className="min-w-0">
-            <CardTitle className="flex items-center gap-2 text-lg leading-snug font-semibold">
-              <Layers
-                className="size-4 shrink-0 text-violet-600 dark:text-violet-300"
-                aria-hidden="true"
-              />
-              <span className="wrap-break-word">{title}</span>
-            </CardTitle>
-            <p className="mt-1.5 text-xs text-muted-foreground wrap-break-word">
-              {detail.file_name || 'PDF'}
-            </p>
-          </div>
-          <Badge variant="outline" className="shrink-0">
-            {detail.card_count} {detail.card_count === 1 ? 'card' : 'cards'}
-          </Badge>
-        </CardHeader>
-      </div>
-      <WarningsBox warnings={warnings} />
-      <FlashcardGrid cards={detail.cards} />
-    </div>
-  )
-}
-
 export default function FlashcardPage() {
   const queryClient = useQueryClient()
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [isCardDialogOpen, setIsCardDialogOpen] = useState(false)
+  const [cardIndex, setCardIndex] = useState(0)
   const [generateSummaryId, setGenerateSummaryId] = useState<number | null>(null)
   const [count, setCount] = useState<string>(String(DEFAULT_FLASHCARD_COUNT))
   const [generateWarnings, setGenerateWarnings] = useState<string[]>([])
@@ -443,13 +545,12 @@ export default function FlashcardPage() {
         description: `${response.cards.length} cards were generated and saved.`,
       })
       setGenerateWarnings(response.warnings)
-      if (response.summary_id !== null) setSelectedId(response.summary_id)
+      if (response.summary_id !== null) {
+        setSelectedId(response.summary_id)
+        setCardIndex(0)
+        setIsCardDialogOpen(true)
+      }
       void queryClient.invalidateQueries({ queryKey: ['flashcards'] })
-      requestAnimationFrame(() => {
-        document
-          .getElementById('flashcard-detail')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      })
     },
     onError: (mutationError) => {
       toast.error('Unable to generate flashcards', {
@@ -467,21 +568,16 @@ export default function FlashcardPage() {
   function handleDeletedSaved(summaryId: number) {
     if (selectedId === summaryId) {
       setSelectedId(null)
+      setIsCardDialogOpen(false)
       setGenerateWarnings([])
     }
   }
 
   function handleSelectSaved(item: SavedFlashcardItem) {
     setSelectedId(item.summary_id)
+    setCardIndex(0)
     setGenerateWarnings([])
-
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-      requestAnimationFrame(() => {
-        document
-          .getElementById('flashcard-detail')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      })
-    }
+    setIsCardDialogOpen(true)
   }
 
   return (
@@ -601,67 +697,32 @@ export default function FlashcardPage() {
         </CardContent>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <SavedFlashcardsCard
-          selectedId={selectedId}
-          onSelect={handleSelectSaved}
-          onDeleted={handleDeletedSaved}
-        />
+      <SavedFlashcardsCard
+        selectedId={selectedId}
+        onSelect={handleSelectSaved}
+        onDeleted={handleDeletedSaved}
+      />
 
-        <div id="flashcard-detail" className="scroll-mt-4">
-          {selectedId !== null ? (
-            detail.isPending ? (
-              <div className={baseCardClass}>
-                <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
-                  <Loader2
-                    className="size-6 animate-spin text-violet-600 dark:text-violet-300"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm font-medium">Loading flashcards…</p>
-                  <p className="text-xs text-muted-foreground">Getting the saved cards.</p>
-                </CardContent>
-              </div>
-            ) : detail.isError ? (
-              <div className={baseCardClass}>
-                <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
-                  <AlertTriangle
-                    className="size-6 text-amber-600 dark:text-amber-300"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm font-medium">Unable to load these flashcards</p>
-                  <p className="max-w-sm text-xs text-muted-foreground wrap-break-word">
-                    {detail.error instanceof Error
-                      ? detail.error.message
-                      : 'Please try again later.'}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="rounded-lg"
-                    onClick={() => void detail.refetch()}
-                  >
-                    Try again
-                  </Button>
-                </CardContent>
-              </div>
-            ) : detail.data ? (
-              <FlashcardDetailView detail={detail.data} warnings={generateWarnings} />
-            ) : null
-          ) : !generate.isPending ? (
-            <div className={baseCardClass}>
-              <CardContent className="flex flex-col items-center gap-2 px-5 py-10 text-center">
-                <Layers className="size-6 text-muted-foreground" aria-hidden="true" />
-                <p className="text-sm font-medium">No flashcards yet</p>
-                <p className="max-w-sm text-xs text-muted-foreground">
-                  Choose a saved summary and select Generate flashcards, or open saved flashcards
-                  from the list.
-                </p>
-              </CardContent>
-            </div>
-          ) : null}
-        </div>
-      </div>
+      <FlashcardViewerDialog
+        open={isCardDialogOpen && selectedId !== null}
+        onOpenChange={(open) => {
+          setIsCardDialogOpen(open)
+          if (!open) setCardIndex(0)
+        }}
+        detail={detail.data}
+        isPending={detail.isPending}
+        errorMessage={
+          detail.isError
+            ? detail.error instanceof Error
+              ? detail.error.message
+              : 'Please try again later.'
+            : null
+        }
+        onRetry={() => void detail.refetch()}
+        warnings={generateWarnings}
+        cardIndex={cardIndex}
+        onCardIndexChange={setCardIndex}
+      />
     </div>
   )
 }
