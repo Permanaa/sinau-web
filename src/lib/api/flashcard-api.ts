@@ -79,6 +79,7 @@ export type GenerateFlashcardsResult = {
   body: unknown
   rawBody: string
   summary_id: number | null
+  cached: boolean
   provider: string | null
   cards: Flashcard[]
   warnings: string[]
@@ -150,6 +151,7 @@ export async function generateFlashcards(
     body,
     rawBody,
     summary_id: typeof root.summary_id === 'number' ? root.summary_id : null,
+    cached: root.cached === true,
     provider: asString(root.provider) || null,
     cards: parseCards(root.cards),
     warnings: asStringList(root.warnings),
@@ -292,8 +294,5 @@ export async function deleteFlashcards(summaryId: number): Promise<DeleteFlashca
 }
 
 export function errorMessageOfFlashcards(result: ApiErrorResult) {
-  if (result.status === 409) {
-    return 'Flashcards were already generated for this summary.'
-  }
   return errorMessageOf(result)
 }

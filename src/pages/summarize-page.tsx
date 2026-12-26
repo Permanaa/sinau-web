@@ -630,16 +630,26 @@ export default function SummarizePage() {
       return response
     },
     onSuccess: (response) => {
-      toast.success('Flashcards ready', {
-        description: `${response.cards.length} cards were generated and saved.`,
-        action:
-          response.summary_id !== null
-            ? {
-                label: 'Open flashcards',
-                onClick: () => navigate(`/dashboard/flashcards?summary=${response.summary_id}`),
-              }
-            : undefined,
-      })
+      const action =
+        response.summary_id !== null
+          ? {
+              label: 'Open flashcards',
+              onClick: () => navigate(`/dashboard/flashcards?summary=${response.summary_id}`),
+            }
+          : undefined
+
+      if (response.cached) {
+        toast.info('Loaded saved flashcards', {
+          description: 'Cards already exist for this summary. No new AI call was made.',
+          duration: 6000,
+          action,
+        })
+      } else {
+        toast.success('Flashcards ready', {
+          description: `${response.cards.length} cards were generated and saved.`,
+          action,
+        })
+      }
       void queryClient.invalidateQueries({ queryKey: ['flashcards'] })
     },
     onError: (mutationError) => {

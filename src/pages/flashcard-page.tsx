@@ -550,9 +550,16 @@ export default function FlashcardPage() {
       return response
     },
     onSuccess: (response: GenerateFlashcardsResult) => {
-      toast.success('Flashcards ready', {
-        description: `${response.cards.length} cards were generated and saved.`,
-      })
+      if (response.cached) {
+        toast.info('Loaded saved flashcards', {
+          description: 'Cards already exist for this summary. No new AI call was made.',
+          duration: 6000,
+        })
+      } else {
+        toast.success('Flashcards ready', {
+          description: `${response.cards.length} cards were generated and saved.`,
+        })
+      }
       setGenerateWarnings(response.warnings)
       if (response.summary_id !== null) {
         setSelectedId(response.summary_id)
