@@ -25,7 +25,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import {
@@ -37,8 +36,6 @@ import {
 } from '@/components/ui/select'
 import {
   DEFAULT_FLASHCARD_COUNT,
-  MAX_FLASHCARD_COUNT,
-  MIN_FLASHCARD_COUNT,
   deleteFlashcards,
   errorMessageOfFlashcards,
   generateFlashcards,
@@ -57,6 +54,7 @@ const baseCardClass =
 
 const SUMMARIES_LIMIT = 50
 const FLASHCARDS_PAGE_SIZE = 20
+const FLASHCARD_GENERATE_COUNT = DEFAULT_FLASHCARD_COUNT
 
 function formatSavedDate(value: string) {
   if (!value) return ''
@@ -513,7 +511,6 @@ export default function FlashcardPage() {
   const [isCardDialogOpen, setIsCardDialogOpen] = useState(requestedSummaryId !== null)
   const [cardIndex, setCardIndex] = useState(0)
   const [generateSummaryId, setGenerateSummaryId] = useState<number | null>(null)
-  const [count, setCount] = useState<string>(String(DEFAULT_FLASHCARD_COUNT))
   const [generateWarnings, setGenerateWarnings] = useState<string[]>([])
 
   const summaries = useQuery({
@@ -537,11 +534,6 @@ export default function FlashcardPage() {
   })
 
   const cards = summaries.data?.summaries ?? []
-  const parsedCount = Number(count)
-  const countIsValid =
-    Number.isInteger(parsedCount) &&
-    parsedCount >= MIN_FLASHCARD_COUNT &&
-    parsedCount <= MAX_FLASHCARD_COUNT
 
   const generate = useMutation({
     mutationFn: async ({ summaryId, cardCount }: { summaryId: number; cardCount: number }) => {
@@ -577,8 +569,8 @@ export default function FlashcardPage() {
   })
 
   function handleGenerate() {
-    if (generate.isPending || generateSummaryId === null || !countIsValid) return
-    generate.mutate({ summaryId: generateSummaryId, cardCount: parsedCount })
+    if (generate.isPending || generateSummaryId === null) return
+    generate.mutate({ summaryId: generateSummaryId, cardCount: FLASHCARD_GENERATE_COUNT })
   }
 
   function handleDeletedSaved(summaryId: number) {
@@ -605,8 +597,7 @@ export default function FlashcardPage() {
             Generate flashcards
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Pick a saved summary and choose how many cards to make. The AI builds the cards from the
-            summary.
+            Pick a saved summary. The AI builds the cards from the summary.
           </p>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 px-5">
@@ -645,50 +636,28 @@ export default function FlashcardPage() {
               </p>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="flashcard-summary">Summary</Label>
-                <Select
-                  value={generateSummaryId !== null ? String(generateSummaryId) : ''}
-                  onValueChange={(value) => setGenerateSummaryId(Number(value))}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="flashcard-summary">Summary</Label>
+              <Select
+                value={generateSummaryId !== null ? String(generateSummaryId) : ''}
+                onValueChange={(value) => setGenerateSummaryId(Number(value))}
+              >
+                <SelectTrigger
+                  id="flashcard-summary"
+                  className="glass-control h-10 w-full rounded-xl border-white/70 px-3.5 dark:border-white/20"
                 >
-                  <SelectTrigger
-                    id="flashcard-summary"
-                    className="glass-control h-10 w-full rounded-xl border-white/70 px-3.5 dark:border-white/20"
-                  >
-                    <SelectValue placeholder="Choose a summary" />
-                  </SelectTrigger>
-                  <SelectContent position="popper" className="rounded-xl">
-                    {cards.map((item) => (
-                      <SelectItem key={item.id} value={String(item.id)} className="rounded-lg py-2">
-                        {item.title || item.file_name || `Summary #${item.id}`}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="flashcard-count">Number of cards</Label>
-                <Input
-                  id="flashcard-count"
-                  type="number"
-                  min={MIN_FLASHCARD_COUNT}
-                  max={MAX_FLASHCARD_COUNT}
-                  step={1}
-                  value={count}
-                  onChange={(event) => setCount(event.target.value)}
-                  aria-invalid={!countIsValid}
-                  className="glass-control h-10 rounded-xl border-white/70 px-3.5 dark:border-white/20"
-                />
-              </div>
+                  <SelectValue placeholder="Choose a summary" />
+                </SelectTrigger>
+                <SelectContent position="popper" className="rounded-xl">
+                  {cards.map((item) => (
+                    <SelectItem key={item.id} value={String(item.id)} className="rounded-lg py-2">
+                      {item.title || item.file_name || `Summary #${item.id}`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
-
-          {!countIsValid ? (
-            <p className="text-xs text-destructive">
-              Choose a whole number between {MIN_FLASHCARD_COUNT} and {MAX_FLASHCARD_COUNT}.
-            </p>
-          ) : null}
 
           {generate.isPending ? (
             <div className="flex flex-col gap-1.5">
@@ -703,7 +672,7 @@ export default function FlashcardPage() {
             <Button
               type="button"
               className="h-10 rounded-xl px-5"
-              disabled={generateSummaryId === null || !countIsValid || generate.isPending}
+              disabled={generateSummaryId === null || generate.isPending}
               onClick={handleGenerate}
             >
               <Sparkles aria-hidden="true" />
