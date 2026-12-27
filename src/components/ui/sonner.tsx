@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useTheme } from "@/lib/theme"
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -9,9 +10,11 @@ import {
 } from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const [theme] = useTheme()
+
   return (
     <Sonner
-      theme="system"
+      theme={theme}
       className="toaster group z-100"
       closeButton
       icons={{
@@ -36,10 +39,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "glass text-sm",
+          toast: "glass text-sm text-foreground",
           error:
             "border-(--error-border)! bg-(--error-bg)! text-(--error-text)! [&_[data-description]]:text-(--error-text)! [&_[data-description]]:opacity-80",
           title: "font-medium leading-snug",
+          description: "text-foreground/80!",
           actionButton:
             "glass-control rounded-lg px-2.5 py-1 text-xs font-medium text-foreground! bg-(--glass-control-fill)! hover:bg-(--glass-control-hover)!",
           closeButton: "glass-control rounded-full text-foreground",
