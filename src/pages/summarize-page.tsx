@@ -45,7 +45,7 @@ import { errorMessageOf } from '@/lib/api/api-error'
 import { cn } from '@/lib/utils'
 
 const baseCardClass =
-  'glass-blur flex flex-col gap-(--card-spacing) overflow-hidden rounded-[28px] border border-white/60 py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] dark:border-white/15'
+  'glass-blur flex flex-col gap-(--card-spacing) overflow-hidden rounded-[28px] border border-glass-border-strong py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)]'
 
 const SUMMARIES_PAGE_SIZE = 20
 
@@ -247,7 +247,7 @@ function SummaryView({
                   {summary.sections.map((section, index) => (
                     <div
                       key={`${index}-${section.heading}`}
-                      className="glass-blur flex flex-col gap-2.5 rounded-2xl border border-white/60 p-4 dark:border-white/15"
+                      className="glass-blur flex flex-col gap-2.5 rounded-2xl border border-glass-border-strong p-4"
                     >
                       {section.heading ? (
                         <h3 className="text-sm font-semibold wrap-break-word">{section.heading}</h3>
@@ -283,7 +283,7 @@ function SummaryView({
                   {summary.terms.map((term, index) => (
                     <div
                       key={`${index}-${term.term}`}
-                      className="glass-blur flex flex-col gap-1 rounded-2xl border border-white/60 p-3.5 dark:border-white/15"
+                      className="glass-blur flex flex-col gap-1 rounded-2xl border border-glass-border-strong p-3.5"
                     >
                       <dt className="text-sm font-medium wrap-break-word">{term.term}</dt>
                       <dd className="text-sm text-muted-foreground wrap-break-word">
@@ -303,13 +303,13 @@ function SummaryView({
                   {summary.formulas.map((formula, index) => (
                     <div
                       key={`${index}-${formula.name}`}
-                      className="glass-blur flex flex-col gap-2 rounded-2xl border border-white/60 p-3.5 dark:border-white/15"
+                      className="glass-blur flex flex-col gap-2 rounded-2xl border border-glass-border-strong p-3.5"
                     >
                       {formula.name ? (
                         <p className="text-sm font-medium wrap-break-word">{formula.name}</p>
                       ) : null}
                       {formula.formula ? (
-                        <code className="overflow-x-auto rounded-xl border border-white/60 bg-black/5 px-3 py-2 font-mono text-sm wrap-break-word dark:border-white/15 dark:bg-black/30">
+                        <code className="overflow-x-auto rounded-xl border border-glass-border-strong bg-black/5 px-3 py-2 font-mono text-sm wrap-break-word dark:bg-black/30">
                           {formula.formula}
                         </code>
                       ) : null}
@@ -332,7 +332,7 @@ function SummaryView({
                   {summary.cheat_sheet.map((item, index) => (
                     <li
                       key={`${index}-${item}`}
-                      className="glass-blur flex items-start gap-2.5 rounded-2xl border border-white/60 p-3 text-sm dark:border-white/15"
+                      className="glass-blur flex items-start gap-2.5 rounded-2xl border border-glass-border-strong p-3 text-sm"
                     >
                       <CheckCircle2
                         className="mt-0.5 size-4 shrink-0 text-violet-600 dark:text-violet-300"
@@ -353,7 +353,7 @@ function SummaryView({
 
 function EmptyTab({ text }: { text: string }) {
   return (
-    <p className="glass-blur rounded-2xl border border-white/60 px-4 py-6 text-center text-sm text-muted-foreground dark:border-white/15">
+    <p className="glass-blur rounded-2xl border border-glass-border-strong px-4 py-6 text-center text-sm text-muted-foreground">
       {text}
     </p>
   )
@@ -433,7 +433,7 @@ function SavedSummariesCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5 px-5">
         {isPending ? (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/60 px-4 py-8 text-center dark:border-white/15">
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-glass-border-strong px-4 py-8 text-center">
             <Loader2
               className="size-5 animate-spin text-violet-600 dark:text-violet-300"
               aria-hidden="true"
@@ -457,7 +457,7 @@ function SavedSummariesCard({
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/60 px-4 py-8 text-center dark:border-white/15">
+          <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-glass-border-strong px-4 py-8 text-center">
             <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm font-medium">No saved summaries yet</p>
             <p className="max-w-xs text-xs text-muted-foreground">
@@ -482,7 +482,7 @@ function SavedSummariesCard({
                       'glass-control rounded-2xl border transition-colors',
                       isSelected
                         ? 'border-violet-500/60 ring-2 ring-violet-500/25 dark:border-violet-400/50'
-                        : 'border-white/60 hover:border-white/80 dark:border-white/15',
+                        : 'border-glass-border-strong hover:border-glass-border-hover',
                     )}
                   >
                     <div className="flex items-start gap-1">
@@ -545,7 +545,7 @@ function SavedSummariesCard({
                       </Button>
                     </div>
                     {isConfirming ? (
-                      <div className="flex flex-col gap-2 border-t border-white/60 px-3.5 py-2.5 dark:border-white/15">
+                      <div className="flex flex-col gap-2 border-t border-glass-border-strong px-3.5 py-2.5">
                         <p className="text-xs text-muted-foreground">
                           Delete this summary? This cannot be undone.
                         </p>
@@ -777,7 +777,7 @@ export default function SummarizePage() {
           />
 
           {file ? (
-            <div className="glass-control flex items-center gap-3 rounded-2xl border border-white/60 p-3.5 dark:border-white/15">
+            <div className="glass-control flex items-center gap-3 rounded-2xl border border-glass-border-strong p-3.5">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300">
                 <FileText className="size-5" aria-hidden="true" />
               </span>
@@ -819,7 +819,7 @@ export default function SummarizePage() {
                 'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed px-4 py-10 text-center transition-colors',
                 isDragging
                   ? 'border-violet-500/70 bg-violet-500/10'
-                  : 'border-white/70 bg-white/20 hover:bg-white/40 dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10',
+                  : 'border-glass-border-strong bg-white/20 hover:bg-white/40 dark:bg-white/5 dark:hover:bg-white/10',
               )}
             >
               <Upload className="size-6 text-violet-600 dark:text-violet-300" aria-hidden="true" />

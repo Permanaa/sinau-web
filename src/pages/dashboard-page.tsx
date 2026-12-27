@@ -28,7 +28,7 @@ function NavList() {
                 cn(
                   'flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-colors',
                   isActive
-                    ? 'glass border border-white/70 text-foreground dark:border-white/20'
+                    ? 'glass border border-glass-border-strong text-foreground'
                     : 'text-muted-foreground hover:bg-white/50 hover:text-foreground dark:hover:glass-blur',
                 )
               }

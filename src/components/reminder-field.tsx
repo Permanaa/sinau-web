@@ -214,7 +214,7 @@ export function ReminderField({
                     >
                       <SelectTrigger
                         aria-label="Reminder method"
-                        className="glass-control h-9 w-24 shrink-0 rounded-xl border-white/60 dark:border-white/15"
+                        className="glass-control h-9 w-24 shrink-0 rounded-xl border-glass-border-strong"
                       >
                         <SelectValue />
                       </SelectTrigger>
@@ -230,7 +230,7 @@ export function ReminderField({
                       aria-label="Reminder time amount"
                       value={amount}
                       onChange={(event) => setAmount(index, event.target.value, override)}
-                      className="glass-control h-9 min-w-0 flex-1 rounded-xl border-white/60 dark:border-white/15"
+                      className="glass-control h-9 min-w-0 flex-1 rounded-xl border-glass-border-strong"
                     />
                     <Select
                       value={unit}
@@ -240,7 +240,7 @@ export function ReminderField({
                     >
                       <SelectTrigger
                         aria-label="Reminder time unit"
-                        className="glass-control h-9 w-24 shrink-0 rounded-xl border-white/60 dark:border-white/15"
+                        className="glass-control h-9 w-24 shrink-0 rounded-xl border-glass-border-strong"
                       >
                         <SelectValue />
                       </SelectTrigger>

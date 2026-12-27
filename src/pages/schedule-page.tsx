@@ -174,7 +174,7 @@ export default function SchedulePage() {
         }}
       >
         <DialogContent
-          className="glass-blur gap-4 overflow-hidden rounded-2xl border border-white/60 p-5 shadow-[var(--glass-shadow)] ring-1 ring-white/40 sm:max-w-md dark:border-white/15 dark:ring-white/10"
+          className="glass-blur gap-4 overflow-hidden rounded-2xl border border-glass-border-strong p-5 shadow-[var(--glass-shadow)] ring-1 ring-glass-border sm:max-w-md"
           style={{ backgroundColor: 'var(--glass-fill)' }}
         >
           {selectedEvent && (
@@ -298,7 +298,7 @@ function EventDetailRow({
   children: ReactNode
 }) {
   return (
-    <div className="glass-control flex items-start gap-2.5 rounded-xl border border-white/60 px-3 py-2.5 text-sm text-foreground dark:border-white/15">
+    <div className="glass-control flex items-start gap-2.5 rounded-xl border border-glass-border-strong px-3 py-2.5 text-sm text-foreground">
       <span className="mt-0.5 text-muted-foreground">{icon}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </div>

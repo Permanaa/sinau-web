@@ -26,7 +26,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--glass-fill)",
+          "--normal-bg": "var(--glass-fill-strong)",
           "--normal-text": "var(--foreground)",
           "--normal-border": "var(--glass-border)",
           "--border-radius": "20px",

@@ -168,7 +168,7 @@ function ReviewEventCard({
 
   return (
     <div
-      className={`glass-control flex flex-col rounded-2xl border border-white/60 transition-colors dark:border-white/15 ${
+      className={`glass-control flex flex-col rounded-2xl border border-glass-border-strong transition-colors ${
         selected ? 'bg-white/45 dark:bg-white/10' : ''
       }`}
     >
@@ -215,7 +215,7 @@ function ReviewEventCard({
         </div>
       </label>
 
-      <div className="flex flex-col gap-2 border-t border-white/50 px-3 py-3 dark:border-white/10">
+      <div className="flex flex-col gap-2 border-t border-glass-border px-3 py-3">
         {reminderLines.length > 0 ? (
           <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
             <Bell className="mt-px size-3.5 shrink-0" aria-hidden="true" />
@@ -415,7 +415,7 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form onSubmit={handleCompose} className="flex h-full flex-col">
-      <DrawerHeader className="gap-1 border-b border-white/50 p-5 dark:border-white/10">
+      <DrawerHeader className="gap-1 border-b border-glass-border p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <DrawerTitle className="text-lg font-semibold tracking-tight">
@@ -492,7 +492,7 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
                 {showRequestBody ? 'Hide request body' : 'Preview request body'}
               </Button>
               {showRequestBody ? (
-                <pre className="max-h-64 overflow-auto rounded-xl border border-white/60 bg-black/5 p-3 text-[11px] leading-relaxed dark:border-white/15 dark:bg-black/30">
+                <pre className="max-h-64 overflow-auto rounded-xl border border-glass-border-strong bg-black/5 p-3 text-[11px] leading-relaxed dark:bg-black/30">
                   {JSON.stringify(requestBody, null, 2)}
                 </pre>
               ) : null}
@@ -550,7 +550,7 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
                   placeholder="Dentist next Tuesday at 3pm, lunch with Sara on Friday at noon, and a team offsite all day next month on the 14th…"
                   rows={6}
                   autoFocus
-                  className="glass-control min-h-32 rounded-xl border-white/60 dark:border-white/15"
+                  className="glass-control min-h-32 rounded-xl border-glass-border-strong"
                 />
                 <p className="text-xs text-muted-foreground">
                   Include dates, times, locations, and attendees when you know them.
@@ -571,13 +571,13 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
                   }}
                 />
                 {image ? (
-                  <div className="relative overflow-hidden rounded-xl border border-white/60 dark:border-white/15">
+                  <div className="relative overflow-hidden rounded-xl border border-glass-border-strong">
                     <img
                       src={image.dataUrl}
                       alt="Selected upload preview"
                       className="max-h-64 w-full object-contain"
                     />
-                    <div className="flex items-center justify-between gap-2 border-t border-white/60 bg-white/40 p-2 dark:border-white/15 dark:bg-white/5">
+                    <div className="flex items-center justify-between gap-2 border-t border-glass-border-strong bg-white/40 p-2 dark:bg-white/5">
                       <span className="truncate text-xs text-muted-foreground">
                         {image.file.name}
                       </span>
@@ -622,7 +622,7 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
                     className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-10 text-center transition-colors ${
                       isDragging
                         ? 'border-violet-500/70 bg-violet-500/10'
-                        : 'border-white/70 bg-white/20 hover:bg-white/40 dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10'
+                        : 'border-glass-border-strong bg-white/20 hover:bg-white/40 dark:bg-white/5 dark:hover:bg-white/10'
                     }`}
                   >
                     <ImagePlus
@@ -650,7 +650,7 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
                 placeholder="Asia/Jakarta"
                 autoComplete="off"
                 spellCheck={false}
-                className="glass-control rounded-xl border-white/60 dark:border-white/15"
+                className="glass-control rounded-xl border-glass-border-strong"
               />
               <p className="text-xs text-muted-foreground">
                 Used for events that don't state a zone. Defaults to your browser's time zone.

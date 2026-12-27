@@ -50,7 +50,7 @@ import { listSummaries } from '@/lib/api/summarize-api'
 import { cn } from '@/lib/utils'
 
 const baseCardClass =
-  'glass-blur flex flex-col gap-(--card-spacing) overflow-hidden rounded-[28px] border border-white/60 py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] dark:border-white/15'
+  'glass-blur flex flex-col gap-(--card-spacing) overflow-hidden rounded-[28px] border border-glass-border-strong py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)]'
 
 const SUMMARIES_LIMIT = 50
 const FLASHCARDS_PAGE_SIZE = 20
@@ -84,7 +84,7 @@ function WarningsBox({ warnings }: { warnings: string[] }) {
 }
 
 const cardFaceClass =
-  'glass-blur absolute inset-0 flex flex-col gap-2 overflow-y-auto rounded-[22px] border border-white/60 p-5 text-left shadow-[var(--glass-control-shadow)] dark:border-white/15 [backface-visibility:hidden]'
+  'glass-blur absolute inset-0 flex flex-col gap-2 overflow-y-auto rounded-[22px] border border-glass-border-strong p-5 text-left shadow-[var(--glass-control-shadow)] [backface-visibility:hidden]'
 
 function FlashcardFlipCard({ front, back }: { front: string; back: string }) {
   const [flipped, setFlipped] = useState(false)
@@ -161,7 +161,7 @@ function FlashcardViewerDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="glass-blur max-h-[90vh] gap-4 overflow-y-auto rounded-[28px] border border-white/60 p-5 shadow-[var(--glass-shadow)] ring-1 ring-white/40 sm:max-w-lg dark:border-white/15 dark:ring-white/10"
+        className="glass-blur max-h-[90vh] gap-4 overflow-y-auto rounded-[28px] border border-glass-border-strong p-5 shadow-[var(--glass-shadow)] ring-1 ring-glass-border sm:max-w-lg"
         style={{ backgroundColor: 'var(--glass-fill)' }}
       >
         <DialogHeader className="pe-8">
@@ -329,7 +329,7 @@ function SavedFlashcardsCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5 px-5">
         {isPending ? (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/60 px-4 py-8 text-center dark:border-white/15">
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-glass-border-strong px-4 py-8 text-center">
             <Loader2
               className="size-5 animate-spin text-violet-600 dark:text-violet-300"
               aria-hidden="true"
@@ -353,7 +353,7 @@ function SavedFlashcardsCard({
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/60 px-4 py-8 text-center dark:border-white/15">
+          <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-glass-border-strong px-4 py-8 text-center">
             <Layers className="size-5 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm font-medium">No saved flashcards yet</p>
             <p className="max-w-xs text-xs text-muted-foreground">
@@ -379,7 +379,7 @@ function SavedFlashcardsCard({
                       'glass-control rounded-2xl border transition-colors',
                       isSelected
                         ? 'border-violet-500/60 ring-2 ring-violet-500/25 dark:border-violet-400/50'
-                        : 'border-white/60 hover:border-white/80 dark:border-white/15',
+                        : 'border-glass-border-strong hover:border-glass-border-hover',
                     )}
                   >
                     <div className="flex items-start gap-1">
@@ -440,7 +440,7 @@ function SavedFlashcardsCard({
                       </Button>
                     </div>
                     {isConfirming ? (
-                      <div className="flex flex-col gap-2 border-t border-white/60 px-3.5 py-2.5 dark:border-white/15">
+                      <div className="flex flex-col gap-2 border-t border-glass-border-strong px-3.5 py-2.5">
                         <p className="text-xs text-muted-foreground">
                           Delete these flashcards? The summary is kept. This cannot be undone.
                         </p>
@@ -602,7 +602,7 @@ export default function FlashcardPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4 px-5">
           {summaries.isPending ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-white/60 px-4 py-4 text-sm text-muted-foreground dark:border-white/15">
+            <div className="flex items-center gap-2 rounded-2xl border border-glass-border-strong px-4 py-4 text-sm text-muted-foreground">
               <Loader2
                 className="size-4 animate-spin text-violet-600 dark:text-violet-300"
                 aria-hidden="true"
@@ -628,7 +628,7 @@ export default function FlashcardPage() {
               </Button>
             </div>
           ) : cards.length === 0 ? (
-            <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/60 px-4 py-8 text-center dark:border-white/15">
+            <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-glass-border-strong px-4 py-8 text-center">
               <Layers className="size-5 text-muted-foreground" aria-hidden="true" />
               <p className="text-sm font-medium">No saved summaries yet</p>
               <p className="max-w-xs text-xs text-muted-foreground">
@@ -644,7 +644,7 @@ export default function FlashcardPage() {
               >
                 <SelectTrigger
                   id="flashcard-summary"
-                  className="glass-control h-10 w-full rounded-xl border-white/70 px-3.5 dark:border-white/20"
+                  className="glass-control h-10 w-full rounded-xl border-glass-border-strong px-3.5"
                 >
                   <SelectValue placeholder="Choose a summary" />
                 </SelectTrigger>

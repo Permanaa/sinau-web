@@ -115,7 +115,7 @@ function DateTimePicker({
           id={id}
           type="button"
           variant="outline"
-          className="glass-control h-10 w-full justify-start gap-2 rounded-xl border-white/60 px-3 text-left font-normal dark:border-white/15"
+          className="glass-control h-10 w-full justify-start gap-2 rounded-xl border-glass-border-strong px-3 text-left font-normal"
         >
           <CalendarIcon className="size-4 shrink-0 opacity-70" />
           <span className="truncate">{formatDateTime(value)}</span>
@@ -133,14 +133,14 @@ function DateTimePicker({
           autoFocus
           className="bg-transparent"
         />
-        <div className="flex items-center gap-2 border-t border-white/50 p-2.5 dark:border-white/10">
+        <div className="flex items-center gap-2 border-t border-glass-border p-2.5">
           <ClockIcon className="size-4 shrink-0 opacity-70" />
           <Input
             type="time"
             aria-label="Time"
             value={toTimeInput(value)}
             onChange={(event) => handleTimeChange(event.target.value)}
-            className="glass-control h-8 rounded-lg border-white/60 dark:border-white/15"
+            className="glass-control h-8 rounded-lg border-glass-border-strong"
           />
         </div>
       </PopoverContent>
@@ -249,7 +249,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex h-full flex-col">
-      <DrawerHeader className="gap-1 border-b border-white/50 p-5 dark:border-white/10">
+      <DrawerHeader className="gap-1 border-b border-glass-border p-5">
         <DrawerTitle className="text-lg font-semibold tracking-tight">
           New event
         </DrawerTitle>
@@ -267,7 +267,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
             onChange={(event) => setSummary(event.target.value)}
             placeholder="Coffee with the team"
             autoFocus
-            className="glass-control h-10 rounded-xl border-white/60 dark:border-white/15"
+            className="glass-control h-10 rounded-xl border-glass-border-strong"
           />
         </div>
 
@@ -291,7 +291,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
           <Select value={timeZone} onValueChange={setTimeZone}>
             <SelectTrigger
               id="event-time-zone"
-              className="glass-control h-10 w-full rounded-xl border-white/60 dark:border-white/15"
+              className="glass-control h-10 w-full rounded-xl border-glass-border-strong"
             >
               <SelectValue placeholder="Select a time zone" />
             </SelectTrigger>
@@ -312,7 +312,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
             value={location}
             onChange={(event) => setLocation(event.target.value)}
             placeholder="Office, Zoom link, or address"
-            className="glass-control h-10 rounded-xl border-white/60 dark:border-white/15"
+            className="glass-control h-10 rounded-xl border-glass-border-strong"
           />
         </div>
 
@@ -323,7 +323,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
             value={attendees}
             onChange={(event) => setAttendees(event.target.value)}
             placeholder="ada@example.com, grace@example.com"
-            className="glass-control h-10 rounded-xl border-white/60 dark:border-white/15"
+            className="glass-control h-10 rounded-xl border-glass-border-strong"
           />
           <p className="text-xs text-muted-foreground">
             Separate multiple emails with commas.
@@ -346,7 +346,7 @@ function CreateEventForm({ onClose }: { onClose: () => void }) {
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Add an agenda or notes…"
             rows={4}
-            className="glass-control min-h-24 rounded-xl border-white/60 dark:border-white/15"
+            className="glass-control min-h-24 rounded-xl border-glass-border-strong"
           />
         </div>
       </div>
