@@ -41,7 +41,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
             "border-(--error-border)! bg-(--error-bg)! text-(--error-text)! [&_[data-description]]:text-(--error-text)! [&_[data-description]]:opacity-80",
           title: "font-medium leading-snug",
           actionButton:
-            "glass-control rounded-lg px-2.5 py-1 text-xs font-medium text-foreground",
+            "glass-control rounded-lg px-2.5 py-1 text-xs font-medium text-foreground! bg-(--glass-control-fill)! hover:bg-(--glass-control-hover)!",
           closeButton: "glass-control rounded-full text-foreground",
         },
       }}
