@@ -47,6 +47,7 @@ import {
 } from '@/lib/api/flashcard-api'
 import { errorMessageOf } from '@/lib/api/api-error'
 import { listSummaries } from '@/lib/api/summarize-api'
+import { MathText } from '@/components/math-text'
 import { cn } from '@/lib/utils'
 
 const baseCardClass =
@@ -108,7 +109,7 @@ function FlashcardFlipCard({ front, back }: { front: string; back: string }) {
             Front
           </span>
           <p className="my-auto text-base font-medium leading-relaxed wrap-break-word">
-            {front}
+            <MathText text={front} />
           </p>
         </div>
         <div
@@ -121,7 +122,7 @@ function FlashcardFlipCard({ front, back }: { front: string; back: string }) {
             Back
           </span>
           <p className="my-auto text-sm leading-relaxed text-muted-foreground wrap-break-word">
-            {back}
+            <MathText text={back} />
           </p>
         </div>
       </div>

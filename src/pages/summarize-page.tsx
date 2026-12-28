@@ -42,6 +42,7 @@ import {
   type SummarizeResult,
 } from '@/lib/api/summarize-api'
 import { errorMessageOf } from '@/lib/api/api-error'
+import { FormulaBlock } from '@/components/math-text'
 import { cn } from '@/lib/utils'
 
 const baseCardClass =
@@ -309,9 +310,10 @@ function SummaryView({
                         <p className="text-sm font-medium wrap-break-word">{formula.name}</p>
                       ) : null}
                       {formula.formula ? (
-                        <code className="overflow-x-auto rounded-xl border border-glass-border-strong bg-black/5 px-3 py-2 font-mono text-sm wrap-break-word dark:bg-black/30">
-                          {formula.formula}
-                        </code>
+                        <FormulaBlock
+                          formula={formula.formula}
+                          className="rounded-xl border border-glass-border-strong bg-black/5 px-3 py-2 dark:bg-black/30"
+                        />
                       ) : null}
                       {formula.explanation ? (
                         <p className="text-sm text-muted-foreground wrap-break-word">
