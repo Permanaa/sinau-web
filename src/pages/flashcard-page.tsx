@@ -25,15 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import {
   DEFAULT_FLASHCARD_COUNT,
   deleteFlashcards,
@@ -512,6 +504,7 @@ export default function FlashcardPage() {
   const [isCardDialogOpen, setIsCardDialogOpen] = useState(requestedSummaryId !== null)
   const [cardIndex, setCardIndex] = useState(0)
   const [generateSummaryId, setGenerateSummaryId] = useState<number | null>(null)
+  const [isSummaryPickerOpen, setIsSummaryPickerOpen] = useState(false)
   const [generateWarnings, setGenerateWarnings] = useState<string[]>([])
 
   const summaries = useQuery({
@@ -589,6 +582,8 @@ export default function FlashcardPage() {
     setIsCardDialogOpen(true)
   }
 
+  const selectedSummary = cards.find((item) => item.id === generateSummaryId) ?? null
+
   return (
     <div className="flex flex-col gap-4">
       <div className={baseCardClass}>
@@ -638,25 +633,22 @@ export default function FlashcardPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="flashcard-summary">Summary</Label>
-              <Select
-                value={generateSummaryId !== null ? String(generateSummaryId) : ''}
-                onValueChange={(value) => setGenerateSummaryId(Number(value))}
+              <p className="text-sm font-medium">Summary</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="glass-control h-auto w-full justify-between rounded-xl border-glass-border-strong px-3.5 py-2.5 text-left font-normal"
+                onClick={() => setIsSummaryPickerOpen(true)}
               >
-                <SelectTrigger
-                  id="flashcard-summary"
-                  className="glass-control h-10 w-full rounded-xl border-glass-border-strong px-3.5"
-                >
-                  <SelectValue placeholder="Choose a summary" />
-                </SelectTrigger>
-                <SelectContent position="popper" className="rounded-xl">
-                  {cards.map((item) => (
-                    <SelectItem key={item.id} value={String(item.id)} className="rounded-lg py-2">
-                      {item.title || item.file_name || `Summary #${item.id}`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <span className="min-w-0 flex-1 truncate">
+                  {selectedSummary
+                    ? selectedSummary.title ||
+                      selectedSummary.file_name ||
+                      `Summary #${selectedSummary.id}`
+                    : 'Choose a summary'}
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Button>
             </div>
           )}
 
@@ -682,6 +674,86 @@ export default function FlashcardPage() {
           </div>
         </CardContent>
       </div>
+
+      <Dialog open={isSummaryPickerOpen} onOpenChange={setIsSummaryPickerOpen}>
+        <DialogContent
+          className="glass-blur gap-4 overflow-hidden rounded-[28px] border border-glass-border-strong p-5 shadow-[var(--glass-shadow)] ring-1 ring-glass-border sm:max-w-lg"
+          style={{ backgroundColor: 'var(--glass-fill)' }}
+        >
+          <DialogHeader className="gap-1.5 pe-8">
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+              </span>
+              Choose a summary
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Pick a saved summary. The AI builds the cards from it.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto pe-1">
+            {cards.map((item) => {
+              const isSelected = generateSummaryId === item.id
+              const title = item.title || item.file_name || `Summary #${item.id}`
+              const formattedDate = formatSavedDate(item.created_at)
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isSelected ? 'true' : undefined}
+                  onClick={() => {
+                    setGenerateSummaryId(item.id)
+                    setIsSummaryPickerOpen(false)
+                  }}
+                  className={cn(
+                    'glass-control flex items-start gap-3 rounded-2xl border px-3.5 py-3 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
+                    isSelected
+                      ? 'border-violet-500/60 ring-2 ring-violet-500/25 dark:border-violet-400/50'
+                      : 'border-glass-border-strong hover:border-glass-border-hover',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-9 shrink-0 items-center justify-center rounded-xl',
+                      isSelected
+                        ? 'bg-violet-500/20 text-violet-600 dark:text-violet-300'
+                        : 'bg-violet-500/15 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300',
+                    )}
+                  >
+                    <Layers className="size-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium" title={title}>
+                      {title}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                      <span className="max-w-full truncate">{item.file_name || 'PDF'}</span>
+                      {item.page_count !== null ? (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{item.page_count} pages</span>
+                        </>
+                      ) : null}
+                      {formattedDate ? (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{formattedDate}</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </span>
+                  {isSelected ? (
+                    <span className="mt-0.5 shrink-0 text-xs text-violet-600 dark:text-violet-300">
+                      Selected
+                    </span>
+                  ) : null}
+                </button>
+              )
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <SavedFlashcardsCard
         selectedId={selectedId}
