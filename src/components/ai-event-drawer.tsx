@@ -23,9 +23,15 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -62,11 +68,26 @@ type SelectedImage = {
 
 function browserTimeZone() {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   } catch {
-    return ''
+    return 'UTC'
   }
 }
+
+const TIME_ZONES = Array.from(
+  new Set([
+    browserTimeZone(),
+    'Asia/Jakarta',
+    'Asia/Singapore',
+    'Asia/Tokyo',
+    'Australia/Sydney',
+    'Europe/London',
+    'Europe/Berlin',
+    'America/New_York',
+    'America/Los_Angeles',
+    'UTC',
+  ]),
+)
 
 function parseDateValue(value: string) {
   if (DATE_ONLY_PATTERN.test(value)) {
@@ -272,7 +293,7 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
       const result: GenerateCalendarEventsResult = await generateCalendarEvents({
         text: mode === 'text' ? prompt.trim() : '',
         image: mode === 'image' && image ? { file: image.file } : undefined,
-        timeZone: timeZone.trim() || undefined,
+        timeZone: timeZone || undefined,
       })
 
       if (!result.ok) throw new Error(errorMessageOf(result))
@@ -643,15 +664,21 @@ function AiEventForm({ onClose }: { onClose: () => void }) {
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="ai-event-time-zone">Time zone</Label>
-              <Input
-                id="ai-event-time-zone"
-                value={timeZone}
-                onChange={(event) => setTimeZone(event.target.value)}
-                placeholder="Asia/Jakarta"
-                autoComplete="off"
-                spellCheck={false}
-                className="glass-control rounded-xl border-glass-border-strong"
-              />
+              <Select value={timeZone} onValueChange={setTimeZone}>
+                <SelectTrigger
+                  id="ai-event-time-zone"
+                  className="glass-control h-10 w-full rounded-xl border-glass-border-strong"
+                >
+                  <SelectValue placeholder="Select a time zone" />
+                </SelectTrigger>
+                <SelectContent className="glass">
+                  {TIME_ZONES.map((zone) => (
+                    <SelectItem key={zone} value={zone}>
+                      {zone}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <p className="text-xs text-muted-foreground">
                 Used for events that don't state a zone. Defaults to your browser's time zone.
               </p>
