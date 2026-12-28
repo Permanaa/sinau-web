@@ -55,71 +55,13 @@ export function buildCalendarEventsUrl(range: CalendarEventsRange = {}) {
   return url.toString()
 }
 
-export type AccessTokenHit = {
-  token: string
-  path: string
-}
-
 export type CalendarEventsCallResult = {
   url: string
   status: number
   statusText: string
   ok: boolean
   durationMs: number
-  headers: Record<string, string>
   body: unknown
-  rawBody: string
-  accessToken: AccessTokenHit | null
-}
-
-const TOKEN_KEY_PATTERN = /access[_-]?token/i
-const GOOGLE_TOKEN_PREFIXES = ['ya29.', '1//']
-
-function looksLikeGoogleToken(value: string) {
-  return GOOGLE_TOKEN_PREFIXES.some((prefix) => value.startsWith(prefix)) || value.length > 60
-}
-
-function joinPath(path: string, key: string | number) {
-  return path ? `${path}.${key}` : String(key)
-}
-
-function entriesOf(value: object): Array<[string | number, unknown]> {
-  return Array.isArray(value)
-    ? value.map((item, index) => [index, item] as [number, unknown])
-    : Object.entries(value as Record<string, unknown>)
-}
-
-export function findAccessToken(payload: unknown): AccessTokenHit | null {
-  const seen = new Set<object>()
-
-  const walk = (value: unknown, path: string): AccessTokenHit | null => {
-    if (value === null || typeof value !== 'object') return null
-    if (seen.has(value)) return null
-    seen.add(value)
-
-    const entries = entriesOf(value)
-
-    for (const [key, child] of entries) {
-      if (typeof child === 'string' && TOKEN_KEY_PATTERN.test(String(key))) {
-        return { token: child, path: joinPath(path, key) }
-      }
-    }
-
-    for (const [key, child] of entries) {
-      const hit = walk(child, joinPath(path, key))
-      if (hit) return hit
-    }
-
-    for (const [key, child] of entries) {
-      if (typeof child === 'string' && looksLikeGoogleToken(child)) {
-        return { token: child, path: joinPath(path, key) }
-      }
-    }
-
-    return null
-  }
-
-  return walk(payload, '')
 }
 
 type GoogleDateInfo = {
@@ -303,17 +245,17 @@ export async function fetchCalendarEvents(
     signal,
   })
 
-  const rawBody = await response.text()
+  const bodyText = await response.text()
   const durationMs = Math.round(performance.now() - started)
 
   let body: unknown
-  if (!rawBody) {
+  if (!bodyText) {
     body = null
   } else {
     try {
-      body = JSON.parse(rawBody)
+      body = JSON.parse(bodyText)
     } catch {
-      body = rawBody
+      body = bodyText
     }
   }
 
@@ -323,9 +265,6 @@ export async function fetchCalendarEvents(
     statusText: response.statusText,
     ok: response.ok,
     durationMs,
-    headers: Object.fromEntries(response.headers.entries()),
     body,
-    rawBody,
-    accessToken: findAccessToken(body),
   }
 }
