@@ -3,6 +3,7 @@ import {
   CalendarDays,
   FileText,
   Layers,
+  ListChecks,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -17,4 +18,5 @@ export const navItems: NavItem[] = [
   { id: 'schedule', label: 'Schedule', href: '/dashboard', icon: CalendarDays },
   { id: 'summarize', label: 'Summarize', href: '/dashboard/summarize', icon: FileText },
   { id: 'flashcards', label: 'Flashcards', href: '/dashboard/flashcards', icon: Layers },
+  { id: 'quiz', label: 'Quiz', href: '/dashboard/quiz', icon: ListChecks },
 ]
